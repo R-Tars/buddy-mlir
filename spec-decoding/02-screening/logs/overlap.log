@@ -1,0 +1,57 @@
+
+Loading weights:   0%|          | 0/975 [00:00<?, ?it/s]
+Loading weights:   6%|▌         | 60/975 [00:07<01:49,  8.38it/s]
+Loading weights: 100%|██████████| 975/975 [00:07<00:00, 135.58it/s]
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+0 code 47 + 128
+1 code 49 + 128
+2 code 140 + 128
+3 math 70 + 128
+4 math 65 + 128
+5 math 52 + 128
+6 summary 180 + 128
+7 summary 171 + 128
+8 summary 173 + 128
+9 chat 37 + 128
+10 chat 45 + 128
+11 chat 41 + 128
+{
+ "code": {
+  "1": 8.0,
+  "2": 12.69,
+  "3": 16.42,
+  "4": 19.73,
+  "8": 30.33
+ },
+ "all": {
+  "1": 8.0,
+  "2": 12.65,
+  "3": 16.47,
+  "4": 19.81,
+  "8": 30.47
+ },
+ "math": {
+  "1": 8.0,
+  "2": 12.83,
+  "3": 16.84,
+  "4": 20.32,
+  "8": 31.78
+ },
+ "summary": {
+  "1": 8.0,
+  "2": 12.84,
+  "3": 16.91,
+  "4": 20.52,
+  "8": 32.05
+ },
+ "chat": {
+  "1": 8.0,
+  "2": 12.26,
+  "3": 15.72,
+  "4": 18.65,
+  "8": 27.71
+ }
+}

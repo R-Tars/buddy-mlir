@@ -1,0 +1,2 @@
+index, name, memory.used [MiB], memory.total [MiB], utilization.gpu [%]
+0, NVIDIA A800-SXM4-80GB, 17241 MiB, 81920 MiB, 47 %
