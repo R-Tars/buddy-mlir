@@ -1,0 +1,26 @@
+pid 155968's current affinity list: 8-15
+qkvz threads=6 W=2 relative_error 0.000558696571
+qkvz threads=6 W=3 relative_error 0.000558696571
+qkvz threads=6 W=4 relative_error 0.000634343654
+qkvz threads=8 W=2 relative_error 0.000558696571
+qkvz threads=8 W=3 relative_error 0.000558696571
+qkvz threads=8 W=4 relative_error 0.000634343654
+out threads=6 W=2 relative_error 0.000552490586
+out threads=6 W=3 relative_error 0.000623018888
+out threads=6 W=4 relative_error 0.000623018888
+out threads=8 W=2 relative_error 0.000552490586
+out threads=8 W=3 relative_error 0.000623018888
+out threads=8 W=4 relative_error 0.000623018888
+head threads=6 W=2 relative_error 0.000538302062
+head threads=6 W=3 relative_error 0.000539745088
+head threads=6 W=4 relative_error 0.000587715651
+head threads=8 W=2 relative_error 0.000538302062
+head threads=8 W=3 relative_error 0.000539745088
+head threads=8 W=4 relative_error 0.000587715651
+low_rank threads=6 W=2 relative_error 0.000722658646
+low_rank threads=6 W=3 relative_error 0.000722658646
+low_rank threads=6 W=4 relative_error 0.000722658646
+low_rank threads=8 W=2 relative_error 0.000722658646
+low_rank threads=8 W=3 relative_error 0.000722658646
+low_rank threads=8 W=4 relative_error 0.000722658646
+peak_rss_kib=596992

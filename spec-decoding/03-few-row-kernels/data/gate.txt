@@ -1,0 +1,21 @@
+plain decode step: 100.8 ms
+| drafts | prompts | tokens/step | step ms | speedup |
+|---|---|---|---|---|
+| 1 | code | 1.93 | 158.6 | 1.22 |
+| 1 | all | 1.83 | 158.4 | 1.17 |
+| 1 | chat | 1.68 | 157.0 | 1.08 |
+| 1 | math | 1.95 | 159.1 | 1.24 |
+| 1 | summary | 1.80 | 159.1 | 1.14 |
+| 2 | code | 2.72 | 190.0 | 1.45 |
+| 2 | all | 2.44 | 190.1 | 1.30 |
+| 2 | chat | 2.06 | 187.5 | 1.10 |
+| 2 | math | 2.79 | 191.5 | 1.47 |
+| 2 | summary | 2.35 | 191.7 | 1.23 |
+| 3 | code | 3.32 | 230.5 | 1.45 |
+| 3 | all | 2.89 | 230.8 | 1.26 |
+| 3 | chat | 2.27 | 226.3 | 1.01 |
+| 3 | math | 3.60 | 232.8 | 1.56 |
+| 3 | summary | 2.72 | 233.6 | 1.18 |
+
+step with 2 drafts: moe 62.0, dense 46.7, low_rank 14.9, gdr 7.6, other 21.0, gaps 7.0, copy 5.6, drafts 25.4
+BUILD: MTP with 2 drafts, 1.296x on average
