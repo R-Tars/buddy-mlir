@@ -1,0 +1,20 @@
+copy_ms W=8: 5.622604 ms
+dense_rvv W=1: 0.529417 ms
+dense_rvv W=4: 1.006292 ms
+dense_rvv W=8: 1.954125 ms
+gdr W=1: 0.239041 ms
+gdr W=2: 0.251458 ms
+gdr W=3: 0.256458 ms
+gdr W=4: 0.289000 ms
+gdr W=8: 0.399292 ms
+moe W=1: 0.812875 ms
+moe W=2: 2.148688 ms
+moe W=3: 3.169312 ms
+moe W=4: 3.160750 ms
+moe W=8: 4.500542 ms
+MoE W=1 change vs. bench-raw.csv: -0.38%
+MoE W=2 change vs. bench-raw.csv: -1.27%
+MoE W=4 change vs. bench-raw.csv: -2.28%
+MoE W=8 change vs. bench-raw.csv: -2.74%
+MoE W=3 between W=2 and W=4: False
+MoE validation failed

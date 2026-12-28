@@ -1,4 +1,4 @@
-"""Check pack bytes and emulate the production-shape W=2/4 MoE kernels."""
+"""Check pack bytes and emulate the production-shape W=2/3/4 MoE kernels."""
 
 import ctypes
 import json
@@ -113,7 +113,7 @@ exec(
 sys.argv = original_args
 namespace["THREADS"] = 8
 counts = json.loads(OVERLAP.read_text())["all"]
-for width in (2, 4):
+for width in (2, 3, 4):
     unique = round(counts[str(width)])
     idx = np.array(
         [

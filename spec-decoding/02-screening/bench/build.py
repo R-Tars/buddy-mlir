@@ -20,7 +20,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 BUILD = REPO / "build-riscv/qwen4_moe-k3_w4g32"
 MLIR = BUILD / "models/qwen4_moe/k3_kernels-w4g32.mlir"
 names = set(re.findall(r"func.func @(\w+)", MLIR.read_text()))
-WIDTHS = (1, 2, 4, 8)
+WIDTHS = (1, 2, 3, 4, 8)
 expert_counts = json.loads(OVERLAP.read_text())["all"]
 
 

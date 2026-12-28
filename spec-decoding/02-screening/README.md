@@ -5,39 +5,43 @@
 普通 decode 单步耗时按仓库参考数据计算为 100.8 ms。
 
 ```text
-dflash2: shortlist (drafts 7, likely 1.16, best 1.47)
-mtp: undecided (drafts 2, likely 1.15, best 1.36)
-ngram: drop (drafts 1, likely 0.81, best 0.87)
+dflash2: shortlist (drafts 7, today 0.87, dense 1.23, likely 1.39, best 1.96)
+mtp: undecided (drafts 3, today 0.85, dense 0.97, likely 1.10, best 1.40)
+ngram: drop (drafts 1, today 0.79, dense 0.88, likely 0.89, best 1.01)
 ```
 
-| method | drafts | prompts | tokens/step | step cost, likely | speedup best | likely | today |
-|---|---|---|---|---|---|---|---|
-| ngram | 1 | code | 1.16 | 1.43 | 0.87 | 0.81 | 0.72 |
-| ngram | 1 | all | 1.15 | 1.42 | 0.87 | 0.81 | 0.72 |
-| ngram | 1 | math | 1.23 | 1.53 | 0.87 | 0.80 | 0.70 |
-| ngram | 1 | summary | 1.14 | 1.43 | 0.86 | 0.80 | 0.71 |
-| ngram | 1 | chat | 1.08 | 1.31 | 0.87 | 0.82 | 0.74 |
-| ngram | 3 | code | 1.21 | 1.72 | 0.79 | 0.70 | 0.64 |
-| ngram | 3 | all | 1.22 | 1.72 | 0.79 | 0.71 | 0.64 |
-| ngram | 3 | math | 1.35 | 1.91 | 0.80 | 0.71 | 0.63 |
-| ngram | 3 | summary | 1.23 | 1.75 | 0.78 | 0.70 | 0.64 |
-| ngram | 3 | chat | 1.10 | 1.54 | 0.79 | 0.71 | 0.65 |
-| ngram | 7 | code | 1.22 | 2.21 | 0.66 | 0.55 | 0.44 |
-| ngram | 7 | all | 1.23 | 2.20 | 0.66 | 0.56 | 0.45 |
-| ngram | 7 | math | 1.40 | 2.51 | 0.67 | 0.56 | 0.44 |
-| ngram | 7 | summary | 1.25 | 2.26 | 0.65 | 0.55 | 0.44 |
-| ngram | 7 | chat | 1.10 | 1.90 | 0.68 | 0.58 | 0.47 |
-| mtp | 1 | all | 1.76 | 1.98 | 0.99 | 0.89 | 0.75 |
-| mtp | 2 | all | 2.33 | 2.02 | 1.36 | 1.15 | 0.90 |
-| mtp | 3 | all | 2.76 | 2.96 | 1.09 | 0.93 | 0.82 |
-| dflash2 | 3 | all | 3.13 | 2.86 | 1.31 | 1.09 | 0.88 |
-| dflash2 | 3 | code | 3.20 | 2.86 | 1.34 | 1.12 | 0.90 |
-| dflash2 | 3 | math | 3.41 | 2.89 | 1.41 | 1.18 | 0.95 |
-| dflash2 | 3 | chat | 2.47 | 2.79 | 1.07 | 0.89 | 0.71 |
-| dflash2 | 7 | all | 4.66 | 4.03 | 1.47 | 1.16 | 0.83 |
-| dflash2 | 7 | code | 4.88 | 4.03 | 1.54 | 1.21 | 0.87 |
-| dflash2 | 7 | math | 5.59 | 4.11 | 1.72 | 1.36 | 0.98 |
-| dflash2 | 7 | chat | 3.01 | 3.87 | 1.00 | 0.78 | 0.55 |
+| method | drafts | prompts | tokens/step | step cost, likely | speedup today | dense | likely | best |
+|---|---|---|---|---|---|---|---|---|
+| ngram | 1 | code | 1.16 | 1.29 | 0.79 | 0.89 | 0.90 | 1.01 |
+| ngram | 1 | all | 1.15 | 1.29 | 0.79 | 0.88 | 0.89 | 1.01 |
+| ngram | 1 | math | 1.23 | 1.36 | 0.79 | 0.89 | 0.90 | 1.05 |
+| ngram | 1 | summary | 1.14 | 1.29 | 0.79 | 0.88 | 0.88 | 1.00 |
+| ngram | 1 | chat | 1.08 | 1.21 | 0.80 | 0.87 | 0.89 | 0.98 |
+| ngram | 3 | code | 1.21 | 1.52 | 0.66 | 0.72 | 0.80 | 0.94 |
+| ngram | 3 | all | 1.22 | 1.52 | 0.66 | 0.73 | 0.80 | 0.95 |
+| ngram | 3 | math | 1.35 | 1.66 | 0.65 | 0.73 | 0.81 | 0.99 |
+| ngram | 3 | summary | 1.23 | 1.54 | 0.66 | 0.73 | 0.80 | 0.94 |
+| ngram | 3 | chat | 1.10 | 1.39 | 0.67 | 0.73 | 0.79 | 0.91 |
+| ngram | 7 | code | 1.22 | 1.91 | 0.46 | 0.58 | 0.64 | 0.81 |
+| ngram | 7 | all | 1.23 | 1.91 | 0.47 | 0.59 | 0.65 | 0.82 |
+| ngram | 7 | math | 1.40 | 2.15 | 0.46 | 0.59 | 0.65 | 0.85 |
+| ngram | 7 | summary | 1.25 | 1.95 | 0.46 | 0.58 | 0.64 | 0.81 |
+| ngram | 7 | chat | 1.10 | 1.68 | 0.49 | 0.60 | 0.65 | 0.80 |
+| mtp | 1 | all | 1.76 | 1.71 | 0.86 | 1.01 | 1.03 | 1.26 |
+| mtp | 2 | all | 2.33 | 2.12 | 0.87 | 1.01 | 1.10 | 1.38 |
+| mtp | 3 | all | 2.76 | 2.51 | 0.85 | 0.97 | 1.10 | 1.40 |
+| dflash2 | 3 | all | 3.13 | 2.41 | 0.91 | 1.14 | 1.30 | 1.72 |
+| dflash2 | 3 | code | 3.20 | 2.41 | 0.93 | 1.17 | 1.33 | 1.76 |
+| dflash2 | 3 | math | 3.41 | 2.43 | 0.98 | 1.23 | 1.40 | 1.86 |
+| dflash2 | 3 | chat | 2.47 | 2.36 | 0.73 | 0.92 | 1.05 | 1.39 |
+| dflash2 | 7 | all | 4.66 | 3.36 | 0.87 | 1.23 | 1.39 | 1.96 |
+| dflash2 | 7 | code | 4.88 | 3.36 | 0.91 | 1.29 | 1.45 | 2.06 |
+| dflash2 | 7 | math | 5.59 | 3.42 | 1.03 | 1.45 | 1.63 | 2.31 |
+| dflash2 | 7 | chat | 3.01 | 3.24 | 0.58 | 0.83 | 0.93 | 1.32 |
+
+`today` 只用仓库现有内核；`dense` 假设写了新的稠密层小行数内核；`likely` 假设 MoE 也写了新的小行数内核；`best` 是只受读权重限制的理想情况。后三列是估算。
+
+旧版把 MTP 2 个草稿写成 likely 1.15，是脚本缺 3 行实测值时误用了理想值，已改正。
 
 ## 2. 数据来源
 
@@ -47,7 +51,7 @@ ngram: drop (drafts 1, likely 0.81, best 0.87)
 | n-gram | 在同一批实测贪心输出上，用 1、3、7 个草稿离线模拟。 |
 | MTP | 只有一张可见 GPU，低于两张空闲卡的要求，跳过第 4 步。采用 llama.cpp 单条重复 JSON 提示词的 2.76 token/step（3 个草稿），其余草稿数按脚本的几何模型估算。 |
 | DFlash2 | 使用第三方文章公布的贪心解码 NVFP4 量化版接受长度，未经独立核实。 |
-| 多行验证及状态复制 | 使用 K3 实测的 MoE、RVV 稠密层和状态复制耗时。 GDR 单行耗时复测仍超出参考容差，筛查采用脚本内置的 GDR 假设。 |
+| 多行验证及状态复制 | 使用本轮 K3 实测的 MoE（W=1、2、3、4、8）、GDR（同样宽度）、RVV 稠密层（W=1、4、8）和状态复制耗时。MoE 与稠密层用相对单行耗时，GDR 用一次调用的绝对毫秒数 `gdr_ms`。W=3 的 RVV 稠密层按 W=4 计费。 |
 
 参考来源见 [Qwen4 K3 基线](../../docs/K3Qwen4MoE.md)、[既有筛查记录](../../.agents/skills/llm-inference-optimization/references/spacemit-k3-rejected-ideas.md) 和 [DFlash2 第三方文章](https://www.mindstudio.ai/blog/qwen4-35b-dflash2-speculative-decoding/)。
 
@@ -61,18 +65,18 @@ ngram: drop (drafts 1, likely 0.81, best 0.87)
 | summary | 8.00 | 12.84 | 16.91 | 20.52 | 32.05 |
 | chat | 8.00 | 12.26 | 15.72 | 18.65 | 27.71 |
 
-| K3 内核 | W=1 ms | W=2 ms | W=4 ms | W=8 ms | W=2 / W=1 | W=4 / W=1 | W=8 / W=1 |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| moe | 0.815937 | 2.176249 | 3.234583 | 4.627126 | 2.667 | 3.964 | 5.671 |
-| gdr | 0.234708 | 0.233438 | 0.275834 | 0.393209 | — | — | — |
-| dense_rvv | 0.538229 | — | 1.004521 | 1.959958 | — | 1.866 | 3.641 |
-| 8 线程 memcpy，62.9 MB | — | — | — | 5.535083 | — | — | — |
+| K3 内核 | W=1 ms | W=2 ms | W=3 ms | W=4 ms | W=8 ms |
+|---|---:|---:|---:|---:|---:|
+| moe | 0.807708 | 2.142250 | 3.191917 | 3.166708 | 4.568250 |
+| gdr | 0.219771 | 0.224313 | 0.252708 | 0.269187 | 0.381604 |
+| dense_rvv | 0.535583 | — | — | 1.006791 | 1.935480 |
+| 8 线程 memcpy，62.9 MB | — | — | — | — | 5.607563 |
 
-每项在 K3 的八个 A100 核上先热身 10 次，再测 50 次取中位数。MoE 按各宽度使用 8、13、20、30 个不同的路由专家，另计共享专家。随机量化权重在 K3 内存中生成，按仓库布局打包，并在编译机逐字节核对与 `pack_q4`、`pack_moe_ime` 的输出一致。W=2、4 的生产形状 MoE 在宿主仿真下相对最大误差分别为 0.000842274 和 0.0010764，均低于 1e-2。
+每项使用八个 A100 核，热身 10 次、采样 50 次、取中位数。MoE 依次用 8、13、16、20、30 个不同的路由专家，另计共享专家。W=3 的宿主仿真相对最大误差为 0.000691102，低于 1e-2。W=3 实测 3.191917 ms，为单行的 3.951820 倍。
 
-首轮 MoE 单行 × 40 为 32.604 ms，GDR 单行 × 30 为 6.145 ms，后者超出参考值 30%。核对了生成代码中的 GDR 形状和目标编译参数，复测时记录了 CPU 亲和性并显式设置八线程。复测 MoE 单行 × 40 为 32.637 ms，GDR 单行 × 30 为 7.041 ms。单独基准轮换超过 200 MB 的状态，访存条件与整模型剖析不同。 GDR 的实测原始数据保留，计算输入删除了该键。
+复测 W=1、2、4、8 的 MoE 中位数与 `bench-raw.csv` 相比分别为 −1.01%、−1.56%、−2.10%、−1.27%，符合 10% 要求。首轮 W=3 比 W=4 慢 0.008562 ms，复测仍慢 0.025209 ms，两轮均未通过 W=3 介于 W=2 和 W=4 的检查。保留实测数值，用复测数据重算。GDR 单行耗时 × 30 为 6.593 ms，与 4.6 ms 参考值的差异已知，这次按任务要求使用 GDR 的绝对毫秒数。
 
-首轮和复测的 600 个样本分别保存在 `data/bench-first.csv` 和 `data/bench-raw.csv`。
+任务 001 的 `data/bench-first.csv` 和 `data/bench-raw.csv` 保留。此次首轮和复测各 700 个样本分别存于 `data/bench-w3-first.csv` 和 `data/bench-w3.csv`。`data/bench.json` 的数值全部来自本次复测。
 
 ## 4. K3 剩余内存
 
@@ -107,17 +111,17 @@ K3 多行基准的执行命令如下。构建脚本读取原模型 Ninja 目标�
 cd "$HOME/spec-decoding/buddy-mlir"
 export PYTHONPATH="$PWD/build/python_packages"
 B=spec-decoding/02-screening/bench
-OUT="$HOME/spec-decoding/001-kernel-build"
+OUT="$HOME/spec-decoding/002-kernel-build"
 OVERLAP="$HOME/spec-decoding/screen/data/overlap.json"
 .venv/bin/python "$B/build.py" "$OUT" "$OVERLAP"
 OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=1 .venv/bin/python "$B/validate.py" "$OUT" "$OVERLAP"
-rsync -av "$OUT/qwen4-kernel-bench" k3:qwen4/
-# K3 上通过后台脚本运行，标准输出记录为 CSV。
+rsync -av "$OUT/qwen4-kernel-bench" k3:qwen4/qwen4-kernel-bench-w3
+# K3 上通过 SSH 运行短时测速，标准输出记录为 CSV。
 cd "$HOME/qwen4"
 echo 1000 > /proc/self/oom_score_adj
 echo 0 > /proc/set_ai_thread
-BUDDY_ARENA_PREFAULT_MB=32 OMP_NUM_THREADS=8 BUDDY_THREAD_POOL_THREADS=8   ./qwen4-kernel-bench > logs/bench-kernels-retest.csv 2> logs/kernels-retest.err
+BUDDY_ARENA_PREFAULT_MB=32 OMP_NUM_THREADS=8 BUDDY_THREAD_POOL_THREADS=8   ./qwen4-kernel-bench-w3 > logs/002-bench-w3-2.csv 2> logs/002-bench-w3-2.err
 # 返回编译机，取回并处理 CSV 后重算筛查。
-python3 "$B/summarize.py" spec-decoding/02-screening/data --discard-inconsistent
+python3 "$B/summarize.py" spec-decoding/02-screening/data --keep-retest
 python3 spec-decoding/02-screening/scripts/screen.py spec-decoding/02-screening/data
 ```

@@ -35,7 +35,7 @@ enum { HIDDEN = 2048, INTER = 512, EXPERTS = 256, TOPK = 8, THREADS = 8 };
 enum { WARMUP = 10, SAMPLES = 50, ITERATIONS = WARMUP + SAMPLES };
 enum { GDR_HV = 32, GDR_DIM = 128, GDR_STATE = GDR_HV * GDR_DIM * GDR_DIM };
 enum { CACHE_TARGET_BYTES = 200000000, COPY_BYTES = 62900000 };
-static const int widths[] = {1, 2, 4, 8};
+static const int widths[] = {1, 2, 3, 4, 8};
 static const int dense_widths[] = {1, 4, 8};
 static volatile unsigned checksum;
 
