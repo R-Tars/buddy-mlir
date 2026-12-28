@@ -1,0 +1,15 @@
+copy_ms W=8: 5.535083 ms
+dense_rvv W=1: 0.538229 ms
+dense_rvv W=4: 1.004521 ms
+dense_rvv W=8: 1.959958 ms
+gdr W=1: 0.234708 ms
+gdr W=2: 0.233438 ms
+gdr W=4: 0.275834 ms
+gdr W=8: 0.393209 ms
+moe W=1: 0.815937 ms
+moe W=2: 2.176249 ms
+moe W=4: 3.234583 ms
+moe W=8: 4.627126 ms
+moe: W=1 x 40 = 32.637480 ms (1.10% from reference)
+gdr: W=1 x 30 = 7.041255 ms (53.07% from reference)
+Excluded gdr after retest

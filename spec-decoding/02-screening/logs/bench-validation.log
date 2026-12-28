@@ -1,0 +1,4 @@
+RVV packed bytes match pack_q4
+IME packed bytes match pack_moe_ime
+MoE W=2, expert union 13, relative max error 0.000842274
+MoE W=4, expert union 20, relative max error 0.0010764
