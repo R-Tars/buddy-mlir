@@ -1,0 +1,35 @@
+Loading weights:   0%|          | 0/975 [00:00<?, ?it/s]Loading weights:   6%|▌         | 60/975 [00:03<00:46, 19.66it/s]Loading weights: 100%|██████████| 975/975 [00:03<00:00, 316.85it/s]
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+K3 tokens -> 抱歉，我不太确定"RISC-V"具体指的是什么。这个缩写可能对应多个不同的概念，例如：
+
+- **RISC-V**：一种基于精简指令集计算（RISC）原则的开源芯片指令集架构（ISA）。
+- 某个特定的研究项目、组织或技术术语。
+
+您能否提供更多上下文或确认一下具体的拼写？这样我可以为您提供更准确的介绍。如果您指的是 **RISC-V**，我可以立即为您介绍。
+off 0 code 47 + 384 same 0.987 282s
+off 1 code 49 + 384 same 0.979 190s
+off 2 code 140 + 384 same 0.995 350s
+off 3 math 70 + 377 same 0.984 363s
+off 4 math 65 + 384 same 0.995 310s
+off 5 math 52 + 384 same 0.982 772s
+off 6 summary 180 + 370 same 0.949 287s
+off 7 summary 171 + 341 same 0.982 298s
+off 8 summary 173 + 384 same 0.974 561s
+off 9 chat 37 + 384 same 0.956 256s
+off 10 chat 45 + 361 same 0.947 221s
+off 11 chat 41 + 384 same 0.909 225s
+low 0 code 46 + 384 same 0.969 888s
+low 1 code 48 + 384 same 0.974 540s
+low 2 code 139 + 384 same 0.979 377s
+low 3 math 69 + 384 same 0.990 243s
+low 4 math 64 + 384 same 0.992 208s
+low 5 math 51 + 384 same 0.984 286s
+low 6 summary 179 + 384 same 0.948 225s
+low 7 summary 170 + 364 same 0.964 249s
+low 8 summary 172 + 352 same 0.980 212s
+low 9 chat 36 + 384 same 0.940 299s
+low 10 chat 44 + 384 same 0.904 256s
+low 11 chat 40 + 384 same 0.932 188s

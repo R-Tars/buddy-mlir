@@ -1,0 +1,129 @@
+[transformers] You tried to access the `ExpertsInterface` with a `config._experts_implementation` set to `None`. This is expected if you use an Expert Module as a standalone Module. If this is not the case, something went wrong with the dispatch of `config._experts_implementation`
+{'file': 'low-0.pt', 'class': 'code', 'output': 384, 'same': 0.96875, 'mtp_first_draft': 0.825, 'mtp_1': 1.794, 'mtp_2': 2.344, 'mtp_3': 2.796, 'dflash2_first_draft': 0.833, 'dflash2_3': 2.866, 'dflash2_7': 3.594}
+{'file': 'low-1.pt', 'class': 'code', 'output': 384, 'same': 0.9739583333333334, 'mtp_first_draft': 0.849, 'mtp_1': 1.829, 'mtp_2': 2.477, 'mtp_3': 2.886, 'dflash2_first_draft': 0.838, 'dflash2_3': 3.024, 'dflash2_7': 3.907}
+{'file': 'low-10.pt', 'class': 'chat', 'output': 384, 'same': 0.9036458333333334, 'mtp_first_draft': 0.642, 'mtp_1': 1.644, 'mtp_2': 1.949, 'mtp_3': 2.065, 'dflash2_first_draft': 0.645, 'dflash2_3': 2.183, 'dflash2_7': 2.285}
+{'file': 'low-11.pt', 'class': 'chat', 'output': 384, 'same': 0.9322916666666666, 'mtp_first_draft': 0.661, 'mtp_1': 1.589, 'mtp_2': 1.954, 'mtp_3': 2.177, 'dflash2_first_draft': 0.648, 'dflash2_3': 2.214, 'dflash2_7': 2.493}
+{'file': 'low-2.pt', 'class': 'code', 'output': 384, 'same': 0.9791666666666666, 'mtp_first_draft': 0.94, 'mtp_1': 1.944, 'mtp_2': 2.704, 'mtp_3': 3.342, 'dflash2_first_draft': 0.896, 'dflash2_3': 3.157, 'dflash2_7': 4.345}
+{'file': 'low-3.pt', 'class': 'math', 'output': 384, 'same': 0.9895833333333334, 'mtp_first_draft': 0.961, 'mtp_1': 1.939, 'mtp_2': 2.796, 'mtp_3': 3.57, 'dflash2_first_draft': 0.958, 'dflash2_3': 3.604, 'dflash2_7': 6.063}
+{'file': 'low-4.pt', 'class': 'math', 'output': 384, 'same': 0.9921875, 'mtp_first_draft': 0.977, 'mtp_1': 1.969, 'mtp_2': 2.916, 'mtp_3': 3.663, 'dflash2_first_draft': 0.977, 'dflash2_3': 3.745, 'dflash2_7': 6.213}
+{'file': 'low-5.pt', 'class': 'math', 'output': 384, 'same': 0.984375, 'mtp_first_draft': 0.898, 'mtp_1': 1.868, 'mtp_2': 2.641, 'mtp_3': 3.114, 'dflash2_first_draft': 0.93, 'dflash2_3': 3.33, 'dflash2_7': 4.987}
+{'file': 'low-6.pt', 'class': 'summary', 'output': 384, 'same': 0.9479166666666666, 'mtp_first_draft': 0.796, 'mtp_1': 1.811, 'mtp_2': 2.418, 'mtp_3': 2.768, 'dflash2_first_draft': 0.783, 'dflash2_3': 2.664, 'dflash2_7': 3.14}
+{'file': 'low-7.pt', 'class': 'summary', 'output': 364, 'same': 0.9642857142857143, 'mtp_first_draft': 0.846, 'mtp_1': 1.82, 'mtp_2': 2.453, 'mtp_3': 2.912, 'dflash2_first_draft': 0.804, 'dflash2_3': 2.777, 'dflash2_7': 3.606}
+{'file': 'low-8.pt', 'class': 'summary', 'output': 352, 'same': 0.9801136363636364, 'mtp_first_draft': 0.86, 'mtp_1': 1.847, 'mtp_2': 2.593, 'mtp_3': 3.106, 'dflash2_first_draft': 0.849, 'dflash2_3': 3.144, 'dflash2_7': 4.012}
+{'file': 'low-9.pt', 'class': 'chat', 'output': 384, 'same': 0.9401041666666666, 'mtp_first_draft': 0.728, 'mtp_1': 1.733, 'mtp_2': 2.274, 'mtp_3': 2.523, 'dflash2_first_draft': 0.715, 'dflash2_3': 2.427, 'dflash2_7': 2.761}
+{'file': 'off-0.pt', 'class': 'code', 'output': 384, 'same': 0.9869791666666666, 'mtp_first_draft': 0.927, 'mtp_1': 1.934, 'mtp_2': 2.748, 'mtp_3': 3.313, 'dflash2_first_draft': 0.909, 'dflash2_3': 3.33, 'dflash2_7': 4.407}
+{'file': 'off-1.pt', 'class': 'code', 'output': 384, 'same': 0.9791666666666666, 'mtp_first_draft': 0.916, 'mtp_1': 1.915, 'mtp_2': 2.678, 'mtp_3': 3.284, 'dflash2_first_draft': 0.875, 'dflash2_3': 3.202, 'dflash2_7': 4.772}
+{'file': 'off-10.pt', 'class': 'chat', 'output': 361, 'same': 0.9473684210526315, 'mtp_first_draft': 0.764, 'mtp_1': 1.752, 'mtp_2': 2.228, 'mtp_3': 2.564, 'dflash2_first_draft': 0.739, 'dflash2_3': 2.391, 'dflash2_7': 2.613}
+{'file': 'off-11.pt', 'class': 'chat', 'output': 384, 'same': 0.9088541666666666, 'mtp_first_draft': 0.587, 'mtp_1': 1.538, 'mtp_2': 1.773, 'mtp_3': 1.859, 'dflash2_first_draft': 0.514, 'dflash2_3': 1.777, 'dflash2_7': 1.821}
+{'file': 'off-2.pt', 'class': 'code', 'output': 384, 'same': 0.9947916666666666, 'mtp_first_draft': 0.924, 'mtp_1': 1.925, 'mtp_2': 2.748, 'mtp_3': 3.351, 'dflash2_first_draft': 0.896, 'dflash2_3': 3.148, 'dflash2_7': 4.236}
+{'file': 'off-3.pt', 'class': 'math', 'output': 377, 'same': 0.9840848806366048, 'mtp_first_draft': 0.941, 'mtp_1': 1.938, 'mtp_2': 2.765, 'mtp_3': 3.495, 'dflash2_first_draft': 0.936, 'dflash2_3': 3.528, 'dflash2_7': 5.606}
+{'file': 'off-4.pt', 'class': 'math', 'output': 384, 'same': 0.9947916666666666, 'mtp_first_draft': 0.966, 'mtp_1': 1.974, 'mtp_2': 2.844, 'mtp_3': 3.772, 'dflash2_first_draft': 0.937, 'dflash2_3': 3.589, 'dflash2_7': 6.095}
+{'file': 'off-5.pt', 'class': 'math', 'output': 384, 'same': 0.9817708333333334, 'mtp_first_draft': 0.94, 'mtp_1': 1.944, 'mtp_2': 2.768, 'mtp_3': 3.528, 'dflash2_first_draft': 0.943, 'dflash2_3': 3.491, 'dflash2_7': 5.712}
+{'file': 'off-6.pt', 'class': 'summary', 'output': 370, 'same': 0.9486486486486486, 'mtp_first_draft': 0.778, 'mtp_1': 1.774, 'mtp_2': 2.312, 'mtp_3': 2.679, 'dflash2_first_draft': 0.794, 'dflash2_3': 2.713, 'dflash2_7': 3.27}
+{'file': 'off-7.pt', 'class': 'summary', 'output': 341, 'same': 0.9824046920821115, 'mtp_first_draft': 0.821, 'mtp_1': 1.818, 'mtp_2': 2.418, 'mtp_3': 2.889, 'dflash2_first_draft': 0.771, 'dflash2_3': 2.641, 'dflash2_7': 3.408}
+{'file': 'off-8.pt', 'class': 'summary', 'output': 384, 'same': 0.9739583333333334, 'mtp_first_draft': 0.794, 'mtp_1': 1.803, 'mtp_2': 2.315, 'mtp_3': 2.634, 'dflash2_first_draft': 0.762, 'dflash2_3': 2.481, 'dflash2_7': 2.864}
+{'file': 'off-9.pt', 'class': 'chat', 'output': 384, 'same': 0.9557291666666666, 'mtp_first_draft': 0.775, 'mtp_1': 1.757, 'mtp_2': 2.246, 'mtp_3': 2.574, 'dflash2_first_draft': 0.713, 'dflash2_3': 2.254, 'dflash2_7': 2.707}
+{
+ "low": {
+  "mtp": {
+   "code": {
+    "1": 1.853,
+    "2": 2.5,
+    "3": 2.99
+   },
+   "all": {
+    "1": 1.808,
+    "2": 2.423,
+    "3": 2.825
+   },
+   "chat": {
+    "1": 1.653,
+    "2": 2.048,
+    "3": 2.239
+   },
+   "math": {
+    "1": 1.925,
+    "2": 2.78,
+    "3": 3.431
+   },
+   "summary": {
+    "1": 1.826,
+    "2": 2.483,
+    "3": 2.918
+   }
+  },
+  "dflash2": {
+   "code": {
+    "3": 3.01,
+    "7": 3.924
+   },
+   "all": {
+    "3": 2.844,
+    "7": 3.595
+   },
+   "chat": {
+    "3": 2.269,
+    "7": 2.499
+   },
+   "math": {
+    "3": 3.551,
+    "7": 5.7
+   },
+   "summary": {
+    "3": 2.841,
+    "7": 3.536
+   }
+  }
+ },
+ "off": {
+  "mtp": {
+   "code": {
+    "1": 1.925,
+    "2": 2.724,
+    "3": 3.316
+   },
+   "all": {
+    "1": 1.832,
+    "2": 2.444,
+    "3": 2.89
+   },
+   "chat": {
+    "1": 1.675,
+    "2": 2.055,
+    "3": 2.274
+   },
+   "math": {
+    "1": 1.952,
+    "2": 2.792,
+    "3": 3.595
+   },
+   "summary": {
+    "1": 1.798,
+    "2": 2.345,
+    "3": 2.724
+   }
+  },
+  "dflash2": {
+   "code": {
+    "3": 3.225,
+    "7": 4.461
+   },
+   "all": {
+    "3": 2.759,
+    "7": 3.495
+   },
+   "chat": {
+    "3": 2.101,
+    "7": 2.302
+   },
+   "math": {
+    "3": 3.536,
+    "7": 5.8
+   },
+   "summary": {
+    "3": 2.605,
+    "7": 3.152
+   }
+  }
+ }
+}

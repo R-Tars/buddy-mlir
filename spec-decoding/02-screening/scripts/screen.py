@@ -1,8 +1,8 @@
 """Estimated decode speedup on the K3 of each speculative method.
 
 Usage: screen.py DATA_DIR
-Reads overlap.json, ngram.json, mtp.json and bench.json there (each may be
-missing: published or documented values are then used, and named).
+Reads overlap.json, ngram.json, accept.json (accept.py) and bench.json there
+(each may be missing: published or documented values are then used, and named).
 
 Four cases:
   today   the kernels the repository has, as measured on the K3
@@ -14,6 +14,7 @@ Four cases:
 "likely" and "best" are estimates: nobody has written these kernels.
 The verdicts use them.
 """
+
 import json
 import os
 import sys
@@ -26,7 +27,8 @@ def load(name):
     path = os.path.join(data, name)
     if os.path.exists(path):
         used.append(name)
-        return json.load(open(path))
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
     return None
 
 
@@ -43,7 +45,9 @@ T1 = MOE + DENSE + LOWRANK + GDR + OTHER + GAPS
 overlap = load("overlap.json")
 if overlap is None:
     # independent, uniform choices of 8 of 256: the most experts possible
-    overlap = {"all": {str(w): 256 * (1 - (1 - 8 / 256) ** w) for w in (1, 2, 3, 4, 8)}}
+    overlap = {
+        "all": {str(w): 256 * (1 - (1 - 8 / 256) ** w) for w in (1, 2, 3, 4, 8)}
+    }
 bench = load("bench.json") or {}
 CASES = ("today", "dense", "likely", "best")
 DENSE_NOW = {2: 2.0, 3: 2.35, 4: 2.35, 8: 4.5}  # rejected-ideas.md
@@ -83,8 +87,13 @@ def verify_ms(w, cls, case):
     copy = bench.get("copy_ms") or {"best": 3.0}.get(case, 5.0)
     low_rank = {"best": 1.0, "today": w}.get(case, 1 + 0.5 * (w - 1))
     return (
-        MOE * moe + DENSE * dense + LOWRANK * low_rank + gdr
-        + OTHER * rows + GAPS + copy
+        MOE * moe
+        + DENSE * dense
+        + LOWRANK * low_rank
+        + gdr
+        + OTHER * rows
+        + GAPS
+        + copy
     )
 
 
@@ -103,7 +112,9 @@ def geometric(mean, k_from, k_to):
     lo, hi = 0.0, 1.0
     for _ in range(60):
         p = (lo + hi) / 2
-        lo, hi = (p, hi) if sum(p**i for i in range(k_from + 1)) < mean else (lo, p)
+        lo, hi = (
+            (p, hi) if sum(p**i for i in range(k_from + 1)) < mean else (lo, p)
+        )
     return sum(lo**i for i in range(k_to + 1))
 
 
@@ -112,24 +123,29 @@ tps = {}
 ngram = load("ngram.json")
 if ngram:
     for k in (1, 3, 7):
-        tps["ngram", k] = {c: v[str(k)]["tokens_per_step"] for c, v in ngram.items()}
+        tps["ngram", k] = {
+            c: v[str(k)]["tokens_per_step"] for c, v in ngram.items()
+        }
 else:
     tps["ngram", 7] = {"all": 1.31}  # rejected-ideas.md, another model
-mtp = load("mtp.json")
-if mtp:
-    for k in (1, 2, 3):
-        tps["mtp", k] = {c: v[str(k)] for c, v in mtp["tokens_per_step"].items()}
+accept = load("accept.json")
+if accept:  # as K3 runs it: reasoning off
+    for method, classes in accept["tokens_per_step"]["off"].items():
+        for k in classes["all"]:
+            tps[method, int(k)] = {c: v[k] for c, v in classes.items()}
 else:
     for k in (1, 2, 3):  # llama.cpp, one repetitive JSON prompt
         tps["mtp", k] = {"all": geometric(2.76, 3, k)}
-# Published for RadixArk/Qwen4-35B-A3B-Dflash2, greedy, 7 drafts
-DFLASH = {"all": 4.664, "code": 4.88, "math": 5.59, "chat": 3.008}
-for k in (3, 7):
-    tps["dflash2", k] = {c: geometric(v, 7, k) for c, v in DFLASH.items()}
+    # Published for RadixArk/Qwen4-35B-A3B-Dflash2, greedy, 7 drafts
+    DFLASH = {"all": 4.664, "code": 4.88, "math": 5.59, "chat": 3.008}
+    for k in (3, 7):
+        tps["dflash2", k] = {c: geometric(v, 7, k) for c, v in DFLASH.items()}
 
 print("data:", ", ".join(used) or "none")
 print(f"plain decode step: {T1:.1f} ms")
-print("| method | drafts | prompts | tokens/step | step cost, likely | speedup today | dense | likely | best |")
+print(
+    "| method | drafts | prompts | tokens/step | step cost, likely | speedup today | dense | likely | best |"
+)
 print("|---|---|---|---|---|---|---|---|---|")
 best = {}
 out = []
@@ -149,20 +165,33 @@ def step_ms(method, k, cls, case):
 
 for (method, k), classes in tps.items():
     for cls, t in classes.items():
-        s = {
-            c: t * T1 / step_ms(method, k, cls, c)
-            for c in CASES
-        }
+        s = {c: t * T1 / step_ms(method, k, cls, c) for c in CASES}
         tw = step_ms(method, k, cls, "likely") / T1
         print(
             f"| {method} | {k} | {cls} | {t:.2f} | {tw:.2f} | {s['today']:.2f} "
             f"| {s['dense']:.2f} | {s['likely']:.2f} | {s['best']:.2f} |"
         )
-        out.append({"method": method, "drafts": k, "class": cls, "tokens_per_step": t, "step_ratio": tw, **s})
+        out.append(
+            {
+                "method": method,
+                "drafts": k,
+                "class": cls,
+                "tokens_per_step": t,
+                "step_ratio": tw,
+                **s,
+            }
+        )
         if cls == "all" and s["likely"] > best.get(method, (0,))[0]:
             best[method] = (s["likely"], s["best"], k, s["today"], s["dense"])
 print()
-for method, (likely, top, k, today, dense) in sorted(best.items(), key=lambda x: -x[1][0]):
-    verdict = "shortlist" if likely >= 1.15 else "drop" if top < 1.10 else "undecided"
-    print(f"{method}: {verdict} (drafts {k}, today {today:.2f}, dense {dense:.2f}, likely {likely:.2f}, best {top:.2f})")
-json.dump(out, open(os.path.join(data, "screen.json"), "w"), indent=1)
+for method, (likely, top, k, today, dense) in sorted(
+    best.items(), key=lambda x: -x[1][0]
+):
+    verdict = (
+        "shortlist" if likely >= 1.15 else "drop" if top < 1.10 else "undecided"
+    )
+    print(
+        f"{method}: {verdict} (drafts {k}, today {today:.2f}, dense {dense:.2f}, likely {likely:.2f}, best {top:.2f})"
+    )
+with open(os.path.join(data, "screen.json"), "w", encoding="utf-8") as f:
+    json.dump(out, f, indent=1)
