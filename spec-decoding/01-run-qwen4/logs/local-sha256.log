@@ -1,0 +1,4 @@
+
+2026-12-28T15:21:51+08:00 Starting 001-local-rax-sha
+f4b424103ab0705a4b2c31731ae389fe948f352b083482b6fe2ce3f60243b88e  $HOME/spec-decoding/buddy-mlir/build-riscv/qwen4_moe-k3_w4g32/models/qwen4_moe/qwen4_moe.rax
+2026-12-28T15:22:32+08:00 001-local-rax-sha exited with code 0

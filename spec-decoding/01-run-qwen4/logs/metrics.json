@@ -1,0 +1,44 @@
+{
+  "runs": [
+    {
+      "run": 1,
+      "prefill_seconds": 6.80033,
+      "decode_tokens_per_second": 10.2413,
+      "tokens": 128,
+      "output_sha256": "2976ac80b166e5bc973888b07be9bf231250f2572b85fc52189a34443c929cab"
+    },
+    {
+      "run": 2,
+      "prefill_seconds": 6.78744,
+      "decode_tokens_per_second": 10.1693,
+      "tokens": 128,
+      "output_sha256": "2976ac80b166e5bc973888b07be9bf231250f2572b85fc52189a34443c929cab"
+    },
+    {
+      "run": 3,
+      "prefill_seconds": 6.79806,
+      "decode_tokens_per_second": 10.2288,
+      "tokens": 128,
+      "output_sha256": "2976ac80b166e5bc973888b07be9bf231250f2572b85fc52189a34443c929cab"
+    },
+    {
+      "run": 4,
+      "prefill_seconds": 6.78992,
+      "decode_tokens_per_second": 10.1739,
+      "tokens": 128,
+      "output_sha256": "2976ac80b166e5bc973888b07be9bf231250f2572b85fc52189a34443c929cab"
+    },
+    {
+      "run": 5,
+      "prefill_seconds": 6.7969,
+      "decode_tokens_per_second": 10.2472,
+      "tokens": 128,
+      "output_sha256": "2976ac80b166e5bc973888b07be9bf231250f2572b85fc52189a34443c929cab"
+    }
+  ],
+  "median_prefill_seconds": 6.7969,
+  "median_decode_tokens_per_second": 10.2288,
+  "min_available_memory_mb": 1767,
+  "outputs_match": true,
+  "need_rerun": false
+}

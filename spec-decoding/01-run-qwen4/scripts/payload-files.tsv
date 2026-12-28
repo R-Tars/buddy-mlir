@@ -1,0 +1,9 @@
+2067639424	arg0-w4g32-f32.data
+20360790016	arg0-w4g32-q4.data
+21120473088	ngram-q8.data
+2572480	qwen4_moe_model.so
+125712	libmlir_apfloat_wrappers.so.24.0git
+8760	libmlir_float16_utils.so.24.0git
+1190856	libmlir_c_runner_utils.so.24.0git
+3118034	vocab.txt
+273856	qwen4_moe_runner.so

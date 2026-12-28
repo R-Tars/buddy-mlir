@@ -1,0 +1,13 @@
+[33;1mQwen4-MoE Inference (buddy-cli / BuddyRuntime)[0m
+[34;1m[Log][0m Manifest: qwen4_moe.rax
+[34;1m[Log][0m   .so     = $HOME/qwen4/rax_payload/7730849720502740002/qwen4_moe_model.so
+[34;1m[Log][0m   weights = $HOME/qwen4/rax_payload/7730849720502740002/arg0-w4g32-f32.data
+[34;1m[Log][0m   weights = $HOME/qwen4/rax_payload/7730849720502740002/arg0-w4g32-q4.data
+[34;1m[Log][0m   weights = $HOME/qwen4/rax_payload/7730849720502740002/ngram-q8.data
+[34;1m[Log][0m   vocab   = $HOME/qwen4/rax_payload/7730849720502740002/vocab.txt
+[34;1m[Log][0m Weights loaded.
+[34;1m[Log][0m Context: 2048 tokens, reasoning effort off
+
+[33;1m[Total time][0m 19.3744s
+[33;1m[Prefill][0m 6.78744s
+[33;1m[Decode][0m 10.1693 tokens/s (128 tokens)

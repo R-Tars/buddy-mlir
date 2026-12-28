@@ -1,0 +1,10 @@
+kept arg0-w4g32-f32.data 2067639424
+wrote arg0-w4g32-q4.data 20360790016
+wrote ngram-q8.data 21120473088
+kept qwen4_moe_model.so 2572480
+kept libmlir_apfloat_wrappers.so.24.0git 125712
+kept libmlir_float16_utils.so.24.0git 8760
+kept libmlir_c_runner_utils.so.24.0git 1190856
+wrote vocab.txt 3118034
+wrote qwen4_moe_runner.so 273856
+OK 9 files 43556192226 bytes

@@ -1,0 +1,9 @@
+# Detailed Explanation of the Document
+
+## Overview
+
+This document describes the deployment and build configuration of the **Qwen4-35B-A3B** language model running on a specialized hardware platform called the **SpacemiT K3**. It covers both the architectural details of the model and the practical steps required to compile and deploy it on this specific accelerator.
+
+## Hardware and Deployment Context
+
+The model is deployed on a **SpacemiT K3**, which is an accelerator board equipped with **8 A100 cores**. The deployment uses a specific quantization variant called **`w4g32`**, which stands for
