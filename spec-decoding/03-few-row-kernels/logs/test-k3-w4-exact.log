@@ -1,0 +1,24 @@
+-- Testing: 17 of 578 tests, 4 workers --
+PASS: BUDDY :: Python/test_k3_w4_few_rows.py (1 of 17)
+PASS: BUDDY :: Python/test_k3_w4_attention_rewrite.py (2 of 17)
+PASS: BUDDY :: Python/test_k3_w4_causal_conv1d.py (3 of 17)
+PASS: BUDDY :: Python/test_k3_w4_hyper_connection_rewrite.py (4 of 17)
+PASS: BUDDY :: Python/test_k3_w4_moe_ime.py (5 of 17)
+PASS: BUDDY :: Python/test_k3_w4_import.py (6 of 17)
+PASS: BUDDY :: Python/test_k3_w4_qk_norm_rope.py (7 of 17)
+PASS: BUDDY :: Python/test_k3_w4_gdr.py (8 of 17)
+PASS: BUDDY :: Python/test_k3_w4_kernels.py (9 of 17)
+PASS: BUDDY :: Python/test_k3_w4_moe_shared_rewrite.py (10 of 17)
+PASS: BUDDY :: Python/test_k3_w4_exp.py (11 of 17)
+PASS: BUDDY :: Python/test_k3_w4_linear_attention_rewrite.py (12 of 17)
+PASS: BUDDY :: Python/test_k3_w4_hyper_connection.py (13 of 17)
+PASS: BUDDY :: Python/test_k3_w4_narrow.py (14 of 17)
+PASS: BUDDY :: Python/test_k3_w4_ime.py (15 of 17)
+PASS: BUDDY :: Python/test_k3_w4_moe.py (16 of 17)
+PASS: BUDDY :: Python/test_k3_w4_moe_import.py (17 of 17)
+
+Testing Time: 51.75s
+
+Total Discovered Tests: 578
+  Excluded: 561 (97.06%)
+  Passed  :  17 (2.94%)

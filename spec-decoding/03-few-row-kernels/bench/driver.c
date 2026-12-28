@@ -334,7 +334,7 @@ static void run_dense(const DenseCase *c) {
 int main(void) {
   setvbuf(stdout, NULL, _IOLBF, 0);
   puts("kernel,threads,width,sample,ms,weight_bytes");
-  if (!BENCH_IME_DENSE)
+  if (sizeof(moe_cases) != 0)
     run_moe();
   for (size_t i = 0; i < sizeof(dense_cases) / sizeof(dense_cases[0]); ++i)
     run_dense(&dense_cases[i]);

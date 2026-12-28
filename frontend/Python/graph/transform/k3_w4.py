@@ -2095,7 +2095,6 @@ def _tiles_ksplit(fn, ty, spec, a, xq, xs, y, ks):
     m, n, groups = spec["m"], spec["ns"][0], spec["k"] // G
     assert groups % ks == 0, (groups, ks)
     nt, gpp = n // NB, groups // ks
-    vf = _vec(NB, ty.f32)
     f0 = fn.const(ty.f32, 0.0)
     # Preserve the existing one-row scratch layout and generated code.
     part = _alloc(_memref([ks, n] if m == 1 else [ks, m, n], ty.f32))
@@ -2122,16 +2121,92 @@ def _tiles_ksplit(fn, ty, spec, a, xq, xs, y, ks):
         scf.ReduceOp([], 0)
     for t in range(nt):
         col = fn.idx(t * NB)
-        for r in rows:
-            at = [col] if m == 1 else [r, col]
-            v = vector.LoadOp(vf, part, [fn.idx(0), *at]).result
-            for p in range(1, ks):
-                v = _addf(v, vector.LoadOp(vf, part, [fn.idx(p), *at]).result)
-            if spec["bias"]:
-                v = _addf(v, _read(vf, a["bias"], [col], f0))
-            if spec.get("residual"):
-                v = _addf(_read(vf, a["res"], [r, col], f0), v)
-            vector.StoreOp(v, y, [r, col])
+        _store_ksplit_tile(fn, ty, spec, a, y, part, ks, rows, col, f0)
+    memref.DeallocOp(part)
+
+
+def _store_ksplit_tile(fn, ty, spec, a, y, part, ks, rows, col, f0):
+    """Sum a tile's scratch values in the same K-slice order for every row."""
+    vf = _vec(NB, ty.f32)
+    for r in rows:
+        at = [col] if spec["m"] == 1 else [r, col]
+        v = vector.LoadOp(vf, part, [fn.idx(0), *at]).result
+        for p in range(1, ks):
+            v = _addf(v, vector.LoadOp(vf, part, [fn.idx(p), *at]).result)
+        if spec["bias"]:
+            v = _addf(v, _read(vf, a["bias"], [col], f0))
+        if spec.get("residual"):
+            v = _addf(_read(vf, a["res"], [r, col], f0), v)
+        vector.StoreOp(v, y, [r, col])
+
+
+def _ksplit_part_fn(ty, spec):
+    """Accumulate one slice into its tile view, separate from scheduling."""
+    m, n = spec["m"], spec["ns"][0]
+    out_type = _memref([m, NB], ty.f32, [n, 1])
+    args = [ty.bytes, *_act_types(ty, spec), *([ty.index] * 3), out_type]
+    fn = _Fn(f"{spec['name']}__part", args, [], public=False)
+    fn.op.attributes["no_inline"] = ir.UnitAttr.get()
+    w, xq, xs, tile, g_lo, g_hi, out = fn.args
+    with ir.InsertionPoint(fn.entry):
+        rows = [fn.idx(r) for r in range(m)]
+        values = _accumulate(
+            fn, ty, spec, {"w": w, "xq": xq, "xs": xs}, tile, rows, g_lo, g_hi
+        )
+        for row, value in zip(rows, values):
+            vector.StoreOp(value, out, [row, fn.idx(0)])
+        func.ReturnOp([])
+
+
+def _tiles_ksplit_few(fn, ty, spec, a, xq, xs, y, ks):
+    """Keep all parts of a tile local when there are enough tiles to fill
+    the pool; otherwise spread each tile's individual K slices."""
+    m, n, groups = spec["m"], spec["ns"][0], spec["k"] // G
+    nt, groups_per_part = n // NB, groups // ks
+    assert groups % ks == 0
+    f0 = fn.const(ty.f32, 0.0)
+    part = _alloc(_memref([ks, m, n], ty.f32))
+    part_type = _memref([m, NB], ty.f32, [n, 1])
+    dynamic = ir.ShapedType.get_dynamic_size()
+    rows = [fn.idx(r) for r in range(m)]
+
+    def accumulate(tile, slice_no, col):
+        dst = memref.SubViewOp(
+            part_type,
+            part,
+            [slice_no, col],
+            [],
+            [],
+            [dynamic, 0, dynamic],
+            [1, m, NB],
+            [1, 1, 1],
+        ).result
+        span = fn.idx(groups_per_part)
+        lo = _muli(slice_no, span)
+        func.CallOp(
+            [],
+            f"{spec['name']}__part",
+            [a["w"], xq, xs, tile, lo, _addi(lo, span), dst],
+        )
+
+    if nt >= spec["threads"]:
+        body, (tile,) = _parallel(fn, [fn.idx(nt)])
+        with ir.InsertionPoint(body):
+            col = _muli(tile, fn.idx(NB))
+            for p in range(ks):
+                accumulate(tile, fn.idx(p), col)
+            _store_ksplit_tile(fn, ty, spec, a, y, part, ks, rows, col, f0)
+            scf.ReduceOp([], 0)
+    else:
+        body, (item,) = _parallel(fn, [fn.idx(nt * ks)])
+        with ir.InsertionPoint(body):
+            tile = _divui(item, fn.idx(ks))
+            p = arith.RemUIOp(item, fn.idx(ks)).result
+            accumulate(tile, p, _muli(tile, fn.idx(NB)))
+            scf.ReduceOp([], 0)
+        for tile in range(nt):
+            col = fn.idx(tile * NB)
+            _store_ksplit_tile(fn, ty, spec, a, y, part, ks, rows, col, f0)
     memref.DeallocOp(part)
 
 
@@ -2341,7 +2416,10 @@ def _matmul_fn(ty, spec):
             if m == 1 and ks == 1 and tiles >= 16:
                 tthreads = min(threads, DECODE_BW_THREADS)
             if ks > 1:
-                _tiles_ksplit(fn, ty, spec, a, xq, xs, ys[0], ks)
+                if 2 <= m <= 4:
+                    _tiles_ksplit_few(fn, ty, spec, a, xq, xs, ys[0], ks)
+                else:
+                    _tiles_ksplit(fn, ty, spec, a, xq, xs, ys[0], ks)
                 passes = []
             elif spec.get("ime"):
                 gp = _ime_pass_groups(groups)
@@ -6750,6 +6828,8 @@ def build_kernels(specs, part: str = "main", emulate_ime=False) -> ir.Module:
                     _ime_tile_fn(ty, s)
                 elif ime:
                     _declare(ty, f"{s['name']}__tile", _tile_types(ty, s))
+                elif 2 <= s["m"] <= 4 and _ksplit(s) > 1:
+                    _ksplit_part_fn(ty, s)
                 else:
                     _tile_fn(ty, s)
     if not module.operation.verify():

@@ -1,0 +1,8 @@
+pid 167355's current affinity list: 8-15
+out threads=8 W=2 identical
+out threads=8 W=3 identical
+out threads=8 W=4 identical
+low_rank threads=8 W=2 identical
+low_rank threads=8 W=3 identical
+low_rank threads=8 W=4 identical
+peak_rss_kib=232344

@@ -29,7 +29,7 @@ def symbol(spec):
     return "_mlir_ciface_" + spec["name"]
 
 
-def inputs(overlap, ime_dense):
+def inputs(overlap, ime_dense, k_split_only):
     mlir = BUILD / "models/qwen4_moe/k3_kernels-w4g32.mlir"
     production = set(re.findall(r"func.func @(\w+)", mlir.read_text()))
     expert_counts = json.loads(overlap.read_text())["all"]
@@ -39,7 +39,7 @@ def inputs(overlap, ime_dense):
         f"#define BENCH_IME_DENSE {int(ime_dense)}",
     ]
     moe = []
-    for threads in () if ime_dense else (6, 8):
+    for threads in () if ime_dense or k_split_only else (6, 8):
         names = []
         for width in MOE_WIDTHS:
             spec = k3_w4.moe_spec(
@@ -73,6 +73,8 @@ def inputs(overlap, ime_dense):
 
     dense = []
     for label, (kind, k, ns, variants) in DENSE.items():
+        if k_split_only and label not in ("out", "low_rank"):
+            continue
         cols = [*ns, 0][:2]
         result = "DenseResult" if kind == "multi" else "M2"
         for threads in (6, 8) if ime_dense else variants:
@@ -104,9 +106,9 @@ def inputs(overlap, ime_dense):
     return specs, "\n".join(header) + "\n"
 
 
-def build(out, overlap, ime_dense):
+def build(out, overlap, ime_dense, k_split_only=False):
     out.mkdir(parents=True, exist_ok=True)
-    specs, header = inputs(overlap, ime_dense)
+    specs, header = inputs(overlap, ime_dense, k_split_only)
     commands = subprocess.check_output(
         ["ninja", "-C", str(BUILD), "-t", "commands", "qwen4_moe_rax"],
         text=True,
@@ -183,6 +185,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
     parser.add_argument("overlap", type=Path)
-    parser.add_argument("--ime-dense", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--ime-dense", action="store_true")
+    mode.add_argument("--k-split-only", action="store_true")
     args = parser.parse_args()
-    build(args.out.resolve(), args.overlap.resolve(), args.ime_dense)
+    build(
+        args.out.resolve(),
+        args.overlap.resolve(),
+        args.ime_dense,
+        args.k_split_only,
+    )
