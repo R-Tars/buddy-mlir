@@ -28,6 +28,10 @@ busy() {
   fi
   exit "$2"
 }
+if test "$2" = 021; then
+  exec 9>bin-021/run.lock
+  flock -n 9 || busy 'Another Qwen4 runner holds the model lock' 4
+fi
 if pgrep -ax 'buddy-cli|verify_check' >&2; then
   busy 'A model process is already running' 4
 else
@@ -37,8 +41,10 @@ fi
 memory=$(free -m)
 printf '%s\n' "$memory" | awk '/^Mem:/ {ok=($2-$7 <= 1536)} END {exit !ok}' ||
   busy 'Available memory is more than 1536 MiB below total memory' 1
-df -PB1 . | awk 'NR==2 {ok=($4 >= 20000000000)} END {exit !ok}'
-findmnt -no OPTIONS -T . | awk -F, '{for (i=1; i<=NF; ++i) if ($i=="rw") rw=1} END {exit !rw}'
+df -PB1 . | awk 'NR==2 {ok=($4 >= 20000000000)} END {exit !ok}' ||
+  { echo 'K3 /home has less than 20 GB available' >&2; exit 4; }
+findmnt -no OPTIONS -T . | awk -F, '{for (i=1; i<=NF; ++i) if ($i=="rw") rw=1} END {exit !rw}' ||
+  { echo 'K3 /home is read-only' >&2; exit 4; }
 export TMPDIR="$PWD/tmp" BUDDY_RAX_PAYLOAD_DIR="$PWD/rax_payload"
 ulimit -c 0
 echo 1000 > /proc/self/oom_score_adj
@@ -50,10 +56,14 @@ else
   bin=bin-013
   model=bin-012
 fi
-shift
+runner=$bin
+if test "$2" = 021; then
+  runner=bin-021
+fi
+shift 2
 exec "./$bin/buddy-cli" --model qwen4_moe.rax \
   --model-so "$PWD/$model/qwen4_moe_model.so" \
-  --runner-so "$PWD/$bin/qwen4_moe_runner.so" "$@"
+  --runner-so "$PWD/$runner/qwen4_moe_runner.so" "$@"
 """
 
 
@@ -124,14 +134,18 @@ def check_health(log):
 
 def run_case(directory, request, defer_busy=False):
     environment = dict(
-        os.environ, BUDDY_QWEN4_TIMING="1", BUDDY_QWEN4_REASONING="off"
+        os.environ,
+        BUDDY_QWEN4_TIMING="1",
+        BUDDY_QWEN4_REASONING=request.get("reasoning", "off"),
     )
     deferred = directory / "deferred.txt"
+    environment.pop("BUDDY_K3_DEFERRED_FILE", None)
     if defer_busy:
         environment["BUDDY_K3_DEFERRED_FILE"] = str(deferred)
     draft_ids = request["draft_ids"]
     model_build = request.get("model_build", "replay")
-    mtp_limits = model_build == "mtp2" and request.get("task") == "020"
+    task = request.get("task", "")
+    mtp_limits = model_build == "mtp2" and task in {"020", "021"}
     mtp = request.get("mtp", False)
     if model_build == "mtp2":
         for key in (
@@ -147,7 +161,7 @@ def run_case(directory, request, defer_busy=False):
                 environment["BUDDY_QWEN4_DRAFT_LOG"] = str(
                     directory / "mtp-drafts.csv"
                 )
-            if mtp_limits or request["log_drafts"]:
+            if task == "020" or request["log_drafts"]:
                 environment["BUDDY_QWEN4_MIN_TOKENS_PER_ROUND"] = "0"
     if draft_ids is not None:
         path = directory / "draft.ids"
@@ -160,6 +174,7 @@ def run_case(directory, request, defer_busy=False):
         START,
         "run-on-k3",
         model_build,
+        task,
         "--prompt",
         request["prompt"],
         "--max-tokens",
@@ -227,6 +242,13 @@ def run_case(directory, request, defer_busy=False):
     return child.returncode if child.returncode >= 0 else 128 - child.returncode
 
 
+def record_exit(directory, status):
+    pending = directory / "exit.pending"
+    with pending.open("x") as file:
+        file.write(f"{status}\n")
+    pending.rename(directory / "exit")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("label")
@@ -243,10 +265,7 @@ def main():
             directory, request, defer_busy=args.runs_root is not None
         )
     finally:
-        pending = directory / "exit.pending"
-        with pending.open("x") as file:
-            file.write(f"{status}\n")
-        pending.rename(directory / "exit")
+        record_exit(directory, status)
     return status
 
 

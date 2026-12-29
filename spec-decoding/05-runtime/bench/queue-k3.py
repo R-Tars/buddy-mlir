@@ -49,6 +49,7 @@ class Queue:
         self.board = self.root.parent.parent
         self.model_build = None
         self.task_020 = False
+        self.task_021 = False
         self.consecutive_memory_stops = 0
         self.benchmark = bench.Benchmark(
             argparse.Namespace(local=True, work=self.runs, inbox=None)
@@ -130,16 +131,21 @@ class Queue:
         (directory / "load-before.txt").write_text(
             Path("/proc/loadavg").read_text()
         )
-        command = shlex.join(
-            (
+        if request.get("smoke_chat"):
+            args = [str(self.board / "chat.sh"), "--queue-run", str(directory)]
+            if not request["mtp"]:
+                args.append("--plain")
+            args.extend(("--", request["prompt"]))
+        else:
+            args = [
                 sys.executable,
                 "-B",
                 str(self.runner),
                 name,
                 "--runs-root",
                 str(self.runs),
-            )
-        )
+            ]
+        command = shlex.join(args)
         logfile = shlex.quote(str(directory / "supervisor.log"))
         output = self.benchmark.remote(
             f"{command} > {logfile} 2>&1; printf '%s\\n' \"$?\""
@@ -180,6 +186,8 @@ class Queue:
         sampling=(),
         mtp=False,
         log_drafts=False,
+        reasoning="off",
+        smoke_chat=False,
     ):
         request = {
             "prompt": prompt["text"],
@@ -193,6 +201,10 @@ class Queue:
             )
         if self.task_020:
             request["task"] = "020"
+        if self.task_021:
+            request.update(
+                task="021", reasoning=reasoning, smoke_chat=smoke_chat
+            )
         self.status["current"] = {
             "label": label,
             "phase": "preflight",
@@ -223,6 +235,7 @@ class Queue:
                     mtp=mtp,
                     mtp_build=self.model_build == "mtp2",
                     task_020=self.task_020,
+                    task_021=self.task_021,
                 )
                 if log_drafts:
                     bench.check_mtp_log(
@@ -230,7 +243,7 @@ class Queue:
                     )
                 self.consecutive_memory_stops = 0
                 return (*result, "new")
-            if self.task_020 and status == MEMORY_STOP:
+            if (self.task_020 or self.task_021) and status == MEMORY_STOP:
                 if not memory_retried:
                     self.status["current"]["phase"] = (
                         "waiting-after-memory-stop"
@@ -480,12 +493,47 @@ class Queue:
         self.long_pair(cfg["long_prompts"])
         self.sampled_pair(prompts[0], (self.ids("e-0.ids"), cfg["e0_stopped"]))
 
+    def mtp_default_cases(self, config):
+        self.model_build = "mtp2"
+        self.task_021 = True
+        self.status["skipped"] = []
+        baselines = {}
+        for group, prompt, steps in bench.mtp_021_cases(config):
+            key = prompt["id"]
+            label = f"{group.lower()}-{key}"
+            mtp = group in {"D", "DT", "chat-mtp"}
+            smoke = group.startswith("chat-")
+            reasoning = "low" if group in {"PT", "DT"} else "off"
+            result = self.run_case(
+                label,
+                prompt,
+                steps=steps,
+                mtp=mtp,
+                reasoning=reasoning,
+                smoke_chat=smoke,
+            )
+            if result is None:
+                continue
+            expected = baselines.get((key, reasoning))
+            if not mtp and not smoke:
+                baselines[(key, reasoning)] = result[:2]
+            if smoke:
+                identical = "smoke"
+            elif mtp and expected is not None:
+                self.compare(label, prompt, result, expected, None)
+                identical = "yes"
+            else:
+                identical = "unpaired" if mtp else "reference"
+            self.finish_case(label, group, prompt, result, identical=identical)
+
     def run(self):
         self.publish()
         try:
             cfg = json.loads((self.root / "queue.json").read_text())
             prompts = {p["id"]: p for p in cfg["prompts"]}
-            if cfg.get("task") == "020":
+            if cfg.get("task") == "021":
+                self.mtp_default_cases(cfg)
+            elif cfg.get("task") == "020":
                 self.mtp_complete_cases(cfg)
             elif cfg.get("model_build") == "mtp2":
                 self.mtp_cases(cfg, prompts)

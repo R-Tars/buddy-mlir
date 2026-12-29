@@ -106,7 +106,27 @@ For measurements, set `BUDDY_QWEN4_DRAFT_LOG=/path/to/drafts.csv` to save
 each MTP round after generation, including the position, confirmed token,
 draft IDs, retained rows and each draft's softmax probability over the
 LM head prefix. Set `BUDDY_QWEN4_MIN_TOKENS_PER_ROUND=0` to disable
-automatic switch-off. The default threshold is 1.8 tokens per round.
+automatic switch-off. By default MTP switches to ordinary decoding when
+the last 64 committed verification rounds average fewer than 1.6 tokens.
+K3 measurements of 176.1 ms per speculative round and 97.6 ms per
+ordinary step give an estimated break-even point of 1.80 tokens per
+round. The lower threshold gives acceptance time to recover after a short
+dip. When this policy switches off MTP, the runner reports the round and
+the number of tokens in its window.
+
+On the K3 deployment, run one prompt with `chat.sh`.
+
+```bash
+~/qwen4/chat.sh "Explain how RISC-V extensions work."
+~/qwen4/chat.sh --plain "Explain how RISC-V extensions work."
+```
+
+The script streams text and finishes with the output token count, decode
+tokens per second and tokens per verification round. Plain decoding
+reports `n/a` for the round statistic. The script checks available memory
+and running model processes before loading the already unpacked weights.
+It stops its own model process when available memory falls below 300 MiB,
+or below 500 MiB in two consecutive one-second samples.
 
 ## How it works
 
@@ -140,6 +160,18 @@ than threads (the low-rank projections of the hyper-connections) splits K
 over the threads.
 
 ## Results
+
+### Default MTP policy
+
+The default MTP policy was measured on 12 of 12 new prompt pairs. Mean decode speedup was **1.323×** and mean speedup including prefill was **1.230×**. The output token IDs matched in 18/18 completed comparisons.
+The three chat prompts averaged 1.017× decode speedup. The two
+that switched off MTP finished about 2% slower than plain decoding.
+
+The lowest sampled available memory was 1,262,740 KiB. Peak sampled runner RSS was 30,165,324 KiB for plain decoding and 30,698,512 KiB for MTP. Both `chat.sh` modes completed their smoke runs.
+
+See the [default-policy measurements](../spec-decoding/08-default-policy/data/report.md) for category totals, individual timings and automatic switch-off events.
+
+### Base model
 
 SpacemiT K3, 8 A100 cores, `buddy-cli` greedy, a prompt of 511 tokens
 (the chat scaffold included), then 128 generated tokens; December 2026.

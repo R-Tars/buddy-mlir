@@ -20,11 +20,12 @@
 #include <stdexcept>
 
 int main(int argc, char **argv) {
-  if (argc != 2)
-    throw std::invalid_argument("usage: count-prompt VOCAB < PROMPT.txt");
+  if (argc != 2 && argc != 3)
+    throw std::invalid_argument(
+        "usage: count-prompt VOCAB [REASONING] < PROMPT.txt");
   std::string prompt((std::istreambuf_iterator<char>(std::cin)),
                      std::istreambuf_iterator<char>());
   buddy::Text<size_t, 2> text(prompt);
-  text.tokenizeQwen4(argv[1], 8192, "off");
+  text.tokenizeQwen4(argv[1], 8192, argc == 3 ? argv[2] : "off");
   std::cout << text.getTokenCnt() << '\n';
 }

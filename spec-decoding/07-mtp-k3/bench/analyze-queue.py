@@ -817,6 +817,7 @@ def save_run(target, source, ids):
             bench.TIMING,
             bench.GENERATION,
             bench.MTP_TIMING,
+            bench.MTP_DISABLED,
             bench.VERIFY_TIMING,
             re.compile(r"^MemAvailable below 1 GiB: \d+ KiB$"),
             re.compile(

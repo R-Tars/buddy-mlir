@@ -44,6 +44,9 @@ MTP_TIMING = re.compile(
     r"repair ([\d.]+) ms; prefill ([\d.]+) ms"
 )
 VERIFY_TIMING = re.compile(r"verify ([\d.]+) ms; commit ([\d.]+) ms")
+MTP_DISABLED = re.compile(
+    r"MTP disabled round=(\d+) window=(\d+) window_tokens=(\d+)"
+)
 FIELDS = [
     "group",
     "prompt",
@@ -138,7 +141,13 @@ def memory_phase(samples, lowest, prefill_ms=None):
 
 
 def case_result(
-    directory, drafts, *, mtp=False, mtp_build=False, task_020=False
+    directory,
+    drafts,
+    *,
+    mtp=False,
+    mtp_build=False,
+    task_020=False,
+    task_021=False,
 ):
     label = directory.name
     ids, stopped = read_tokens(directory / "stdout.jsonl")
@@ -147,7 +156,7 @@ def case_result(
         samples = list(csv.DictReader(stream, delimiter="\t"))
     lowest = min(samples, key=lambda row: int(row["available_kib"]))
     memory = int(lowest["available_kib"])
-    if not task_020 and memory < 1024 * 1024:
+    if not (task_020 or task_021) and memory < 1024 * 1024:
         raise RuntimeError(f"{label} fell below 1 GiB of available memory")
     if drafts is None and not mtp:
         timing = TIMING.search(stderr)
@@ -202,7 +211,11 @@ def case_result(
             )
         if mtp:
             timings = MTP_TIMING.search(stderr)
-            if not timings or not rounds or int(timings[1]) != 2 * rounds:
+            if (
+                not timings
+                or (not rounds and not task_021)
+                or int(timings[1]) != 2 * rounds
+            ):
                 raise RuntimeError(
                     f"{label}: missing or inconsistent MTP draft timing"
                 )
@@ -212,7 +225,23 @@ def case_result(
                 row["repair_ms"],
                 row["mtp_prefill_ms"],
             ) = map(float, timings.groups()[1:])
-    if task_020:
+    if task_021:
+        disabled = MTP_DISABLED.search(stderr)
+        row["disable_round"] = None
+        row["disable_window_tokens"] = None
+        if disabled:
+            round_number, window, tokens = map(int, disabled.groups())
+            if (
+                not mtp
+                or window != 64
+                or not window <= round_number == rounds
+                or not window <= tokens < 1.6 * window
+                or not plain
+            ):
+                raise RuntimeError(f"{label}: invalid MTP disable statistics")
+            row["disable_round"] = round_number
+            row["disable_window_tokens"] = tokens
+    if task_020 or task_021:
         row["below_memory_target"] = memory < 512000
         row["min_memory_phase"] = memory_phase(
             samples, lowest, row.get("prefill_ms")
@@ -230,6 +259,19 @@ def mtp_020_cases(config):
     for key in (0, 9):
         for group in ("E-plain", "E-mtp"):
             yield group, prompts[key], 448
+
+
+def mtp_021_cases(config):
+    prompts = {p["id"]: p for p in config["prompts"]}
+    for key in (109, *range(100, 109), 110, 111, 9, 11):
+        for group in ("P", "D"):
+            yield group, prompts[key], MAX_CONTEXT if key == 106 else 448
+        if key in (100, 103, 107, 109):
+            prompt = dict(prompts[key], tokens=prompts[key]["low_tokens"])
+            for group in ("PT", "DT"):
+                yield group, prompt, 448
+    for group in ("chat-plain", "chat-mtp"):
+        yield group, prompts[109], 448
 
 
 def check_mtp_log(directory, ids, row, prompt_tokens):

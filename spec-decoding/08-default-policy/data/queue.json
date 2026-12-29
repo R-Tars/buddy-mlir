@@ -1,0 +1,92 @@
+{
+  "task": "021",
+  "model_build": "mtp2",
+  "prompts": [
+    {
+      "id": 100,
+      "type": "code",
+      "text": "用 Python 写一个命令行工具，统计一个目录下各种后缀文件的数量和总大小，按大小排序输出。",
+      "tokens": 46,
+      "low_tokens": 45
+    },
+    {
+      "id": 101,
+      "type": "code",
+      "text": "Write a Rust function that parses a simple INI file into nested maps, with error handling and three tests.",
+      "tokens": 45
+    },
+    {
+      "id": 102,
+      "type": "code",
+      "text": "写一条 SQL，找出每个部门工资最高的三个人，再解释每一部分的作用。",
+      "tokens": 40
+    },
+    {
+      "id": 103,
+      "type": "math",
+      "text": "一个袋子里有 5 个红球和 7 个蓝球，不放回地取 3 个，求至少取到 2 个红球的概率，写出完整步骤。",
+      "tokens": 66,
+      "low_tokens": 65
+    },
+    {
+      "id": 104,
+      "type": "math",
+      "text": "Solve the system 2x + 3y - z = 5, x - y + 2z = 3, 3x + y + z = 10 step by step and check the answer.",
+      "tokens": 70
+    },
+    {
+      "id": 105,
+      "type": "math",
+      "text": "证明根号 2 是无理数，再用同样的方法说明根号 3 也是无理数。",
+      "tokens": 46
+    },
+    {
+      "id": 106,
+      "type": "summary",
+      "text": "Summarize the text below in five sentences for a high school student.\n\nRISC-V is an open instruction set architecture developed at UC Berkeley starting in 2010. Unlike proprietary architectures, its specification is free to use, so companies and universities can design compatible chips without paying licence fees. The base integer instruction set is small, and optional extensions add multiplication, atomics, floating point and vectors. The vector extension does not fix the register width: the same binary runs on machines with 128-bit and 1024-bit registers. Chips now range from microcontrollers to application processors, and Linux distributions ship RISC-V builds. The main challenges are software maturity, fragmentation between vendor extensions, and performance compared with established designs.\n\nRISC-V is an open instruction set architecture developed at UC Berkeley starting in 2010. Unlike proprietary architectures, its specification is free to use, so companies and universities can design compatible chips without paying licence fees. The base integer instruction set is small, and optional extensions add multiplication, atomics, floating point and vectors. The vector extension does not fix the register width: the same binary runs on machines with 128-bit and 1024-bit registers. Chips now range from microcontrollers to application processors, and Linux distributions ship RISC-V builds. The main challenges are software maturity, fragmentation between vendor extensions, and performance compared with established designs.\n\nRISC-V is an open instruction set architecture developed at UC Berkeley starting in 2010. Unlike proprietary architectures, its specification is free to use, so companies and universities can design compatible chips without paying licence fees. The base integer instruction set is small, and optional extensions add multiplication, atomics, floating point and vectors. The vector extension does not fix the register width: the same binary runs on machines with 128-bit and 1024-bit registers. Chips now range from microcontrollers to application processors, and Linux distributions ship RISC-V builds. The main challenges are software maturity, fragmentation between vendor extensions, and performance compared with established designs.\n\nRISC-V is an open instruction set architecture developed at UC Berkeley starting in 2010. Unlike proprietary architectures, its specification is free to use, so companies and universities can design compatible chips without paying licence fees. The base integer instruction set is small, and optional extensions add multiplication, atomics, floating point and vectors. The vector extension does not fix the register width: the same binary runs on machines with 128-bit and 1024-bit registers. Chips now range from microcontrollers to application processors, and Linux distributions ship RISC-V builds. The main challenges are software maturity, fragmentation between vendor extensions, and performance compared with established designs.\n\nRISC-V is an open instruction set architecture developed at UC Berkeley starting in 2010. Unlike proprietary architectures, its specification is free to use, so companies and universities can design compatible chips without paying licence fees. The base integer instruction set is small, and optional extensions add multiplication, atomics, floating point and vectors. The vector extension does not fix the register width: the same binary runs on machines with 128-bit and 1024-bit registers. Chips now range from microcontrollers to application processors, and Linux distributions ship RISC-V builds. The main challenges are software maturity, fragmentation between vendor extensions, and performance compared with established designs.\n\nRISC-V is an open instruction set architecture developed at UC Berkeley starting in 2010. Unlike proprietary architectures, its specification is free to use, so companies and universities can design compatible chips without paying licence fees. The base integer instruction set is small, and optional extensions add multiplication, atomics, floating point and vectors. The vector extension does not fix the register width: the same binary runs on machines with 128-bit and 1024-bit registers. Chips now range from microcontrollers to application processors, and Linux distributions ship RISC-V builds. The main challenges are software maturity, fragmentation between vendor extensions, and performance compared with established designs.\n\nRISC-V is an open instruction set architecture developed at UC Berkeley starting in 2010. Unlike proprietary architectures, its specification is free to use, so companies and universities can design compatible chips without paying licence fees. The base integer instruction set is small, and optional extensions add multiplication, atomics, floating point and vectors. The vector extension does not fix the register width: the same binary runs on machines with 128-bit and 1024-bit registers. Chips now range from microcontrollers to application processors, and Linux distributions ship RISC-V builds. The main challenges are software maturity, fragmentation between vendor extensions, and performance compared with established designs.\n\nRISC-V is an open instruction set architecture developed at UC Berkeley starting in 2010. Unlike proprietary architectures, its specification is free to use, so companies and universities can design compatible chips without paying licence fees. The base integer instruction set is small, and optional extensions add multiplication, atomics, floating point and vectors. The vector extension does not fix the register width: the same binary runs on machines with 128-bit and 1024-bit registers. Chips now range from microcontrollers to application processors, and Linux distributions ship RISC-V builds. The main challenges are software maturity, fragmentation between vendor extensions, and performance compared with established designs.\n\nRISC-V is an open instruction set architecture developed at UC Berkeley starting in 2010. Unlike proprietary architectures, its specification is free to use, so companies and universities can design compatible chips without paying licence fees. The base integer instruction set is small, and optional extensions add multiplication, atomics, floating point and vectors. The vector extension does not fix the register width: the same binary runs on machines with 128-bit and 1024-bit registers. Chips now range from microcontrollers to application processors, and Linux distributions ship RISC-V builds. The main challenges are software maturity, fragmentation between vendor extensions, and performance compared with established designs.\n\nRISC-V is an open instruction set architecture developed at UC Berkeley starting in 2010. Unlike proprietary architectures, its specification is free to use, so companies and universities can design compatible chips without paying licence fees. The base integer instruction set is small, and optional extensions add multiplication, atomics, floating point and vectors. The vector extension does not fix the register width: the same binary runs on machines with 128-bit and 1024-bit registers. Chips now range from microcontrollers to application processors, and Linux distributions ship RISC-V builds. The main challenges are software maturity, fragmentation between vendor extensions, and performance compared with established designs.\n\nRISC-V is an open instruction set architecture developed at UC Berkeley starting in 2010. Unlike proprietary architectures, its specification is free to use, so companies and universities can design compatible chips without paying licence fees. The base integer instruction set is small, and optional extensions add multiplication, atomics, floating point and vectors. The vector extension does not fix the register width: the same binary runs on machines with 128-bit and 1024-bit registers. Chips now range from microcontrollers to application processors, and Linux distributions ship RISC-V builds. The main challenges are software maturity, fragmentation between vendor extensions, and performance compared with established designs.\n\nRISC-V is an open instruction set architecture developed at UC Berkeley starting in 2010. Unlike proprietary architectures, its specification is free to use, so companies and universities can design compatible chips without paying licence fees. The base integer instruction set is small, and optional extensions add multiplication, atomics, floating point and vectors. The vector extension does not fix the register width: the same binary runs on machines with 128-bit and 1024-bit registers. Chips now range from microcontrollers to application processors, and Linux distributions ship RISC-V builds. The main challenges are software maturity, fragmentation between vendor extensions, and performance compared with established designs.\n\nRISC-V is an open instruction set architecture developed",
+      "tokens": 1693
+    },
+    {
+      "id": 107,
+      "type": "summary",
+      "text": "把下面的英文改写成一段适合公众号的中文介绍，不超过 300 字。\n\nRISC-V is an open instruction set architecture developed at UC Berkeley starting in 2010. Unlike proprietary architectures, its specification is free to use, so companies and universities can design compatible chips without paying licence fees. The base integer instruction set is small, and optional extensions add multiplication, atomics, floating point and vectors. The vector extension does not fix the register width: the same binary runs on machines with 128-bit and 1024-bit registers. Chips now range from microcontrollers to application processors, and Linux distributions ship RISC-V builds. The main challenges are software maturity, fragmentation between vendor extensions, and performance compared with established designs.",
+      "tokens": 180,
+      "low_tokens": 179
+    },
+    {
+      "id": 108,
+      "type": "summary",
+      "text": "Extract every date, name and number from the text below into a table.\n\nRISC-V is an open instruction set architecture developed at UC Berkeley starting in 2010. Unlike proprietary architectures, its specification is free to use, so companies and universities can design compatible chips without paying licence fees. The base integer instruction set is small, and optional extensions add multiplication, atomics, floating point and vectors. The vector extension does not fix the register width: the same binary runs on machines with 128-bit and 1024-bit registers. Chips now range from microcontrollers to application processors, and Linux distributions ship RISC-V builds. The main challenges are software maturity, fragmentation between vendor extensions, and performance compared with established designs.",
+      "tokens": 175
+    },
+    {
+      "id": 109,
+      "type": "chat",
+      "text": "我和室友因为打扫卫生的事情闹得不愉快，应该怎么和对方谈？",
+      "tokens": 37,
+      "low_tokens": 36
+    },
+    {
+      "id": 110,
+      "type": "chat",
+      "text": "Plan a relaxed four-day trip to Kyoto in autumn for two people who like food and gardens.",
+      "tokens": 42
+    },
+    {
+      "id": 111,
+      "type": "chat",
+      "text": "以“雨夜的末班车”为题写一个短篇故事的开头。",
+      "tokens": 37
+    },
+    {
+      "id": 9,
+      "text": "我想在三个月内学会游泳，请给我一个每周的训练计划和注意事项。",
+      "tokens": 37
+    },
+    {
+      "id": 11,
+      "text": "给一个刚入职的程序员写一封信，谈谈如何和同事沟通、如何成长。",
+      "tokens": 41
+    }
+  ]
+}

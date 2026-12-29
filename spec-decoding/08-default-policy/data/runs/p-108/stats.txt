@@ -1,0 +1,3 @@
+[Qwen4] generation prefill_ms=6579.693 decode_ms=10774.304
+[Qwen4] verify 0.0 ms; commit 0.0 ms
+[Qwen4] n-gram lookups 21.8 ms (prefill) 124.7 ms (decode); calls 6463.7 ms (prefill) 10649.2 ms (decode)
