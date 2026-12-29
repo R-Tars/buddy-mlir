@@ -400,11 +400,178 @@ def _arg_expr(role, phase):
     return f"&impl_->states[{int(role)}]"
 
 
+_VERIFY_API = """
+  /// The number of draft tokens after the confirmed token in a verify call.
+  int maxDrafts() const;
+  /// Verify a full batch at position(), retaining the results until the next forward.
+  void verify(const std::vector<int> &tokens);
+  const float *verifyLogits(int row) const;
+  const float *verifyHidden(int row) const;
+  /// Update the recurrent states and advance by the accepted prefix.
+  void commit(int rows);
+  const float *stateData(int i) const;
+"""
+
+_VERIFY_IMPL = r"""
+namespace {
+
+void commitGdr(GdrCommitFn fn, Desc<float, 4> &state,
+               const Desc<float, 2> &mixed, Desc<float, 2> &g,
+               Desc<float, 2> &beta, intptr_t qk, intptr_t values,
+               long long rows) {
+  auto k = mixed;
+  k.offset += qk * mixed.strides[1];
+  k.sizes[1] = qk;
+  auto v = mixed;
+  v.offset += 2 * qk * mixed.strides[1];
+  v.sizes[1] = values;
+  Desc<long long, 1> valid;
+  setShape(valid, &rows, {1});
+  fn(&k, &v, &g, &beta, &state, &valid);
+}
+
+void commitConv(Desc<float, 4> &state, const Desc<float, 2> &input,
+                intptr_t span, intptr_t rows) {
+  const intptr_t cols = state.sizes[3];
+  const intptr_t retained = std::max<intptr_t>(0, span - rows);
+  float *dst = state.aligned + state.offset;
+  if (retained)
+    std::memmove(dst, dst + rows * cols, retained * cols * sizeof(float));
+  const intptr_t tail = span - retained;
+  const float *src = input.aligned + input.offset;
+  for (intptr_t i = 0; i < tail; ++i)
+    std::memcpy(dst + (retained + i) * cols,
+                src + (rows - tail + i) * input.strides[0],
+                cols * sizeof(float));
+}
+
+} // namespace
+
+int ModelSession::maxDrafts() const { return kVerifyRows - 1; }
+
+void ModelSession::verify(const std::vector<int> &tokens) {
+  if (impl_->verifyPending)
+    throw std::logic_error("[Qwen4] commit the pending verification first");
+  if (tokens.size() != kVerifyRows)
+    throw std::invalid_argument("[Qwen4] verify needs a full batch");
+  if (position_ > kMaxTokenLen - kVerifyRows)
+    handleKVCacheOverflow(0);
+  if (!impl_->weightsLoaded)
+    throw std::logic_error("[Qwen4] load weights before verification");
+  for (int token : tokens)
+    if (token < 0 || token >= kVocabSize)
+      throw std::out_of_range("[Qwen4] invalid verify token");
+
+  Timer timer(impl_->timing);
+  Inputs &in = impl_->verifyInputs;
+  history_.insert(history_.end(), tokens.begin(), tokens.end());
+  try {
+    for (int i = 0; i < kVerifyRows; ++i)
+      impl_->ngramTable.prefetch(history_, position_ + i);
+    for (int i = 0; i < kVerifyRows; ++i) {
+      const int t = position_ + i;
+      in.ids.aligned[i] = history_[t];
+      in.pos.aligned[i] = t;
+      impl_->ngramTable.lookup(history_, t,
+                              in.ngram.aligned + (size_t)i * kNGramHeads * kNGramDim);
+    }
+    impl_->verifyResultValid = false;
+    impl_->arenaReset();
+    impl_->verifyFn(&impl_->verifyResult, @VERIFY_ARGS@);
+@TAKE_KV@
+  } catch (...) {
+    history_.resize(position_);
+    throw;
+  }
+  impl_->verifyResultValid = impl_->verifyPending = true;
+  timer.lap(impl_->timing.verifyNs);
+}
+
+const float *ModelSession::verifyLogits(int row) const {
+  if (!impl_->verifyResultValid)
+    throw std::logic_error("[Qwen4] no verification results available");
+  if (row < 0 || row >= kVerifyRows)
+    throw std::out_of_range("[Qwen4] invalid verify row");
+  const auto &logits = impl_->verifyResult.@LOGITS@;
+  return logits.aligned + logits.offset + row * logits.strides[1];
+}
+
+const float *ModelSession::verifyHidden(int row) const {
+  if (!impl_->verifyResultValid)
+    throw std::logic_error("[Qwen4] no verification results available");
+  if (row < 0 || row >= kVerifyRows)
+    throw std::out_of_range("[Qwen4] invalid verify row");
+  const auto &hidden = impl_->verifyResult.@HIDDEN@;
+  return hidden.aligned + hidden.offset + row * hidden.strides[0];
+}
+
+void ModelSession::commit(int rows) {
+  if (!impl_->verifyPending)
+    throw std::logic_error("[Qwen4] no pending verification");
+  if (rows < 1 || rows > kVerifyRows)
+    throw std::out_of_range("[Qwen4] invalid accepted prefix");
+  Timer timer(impl_->timing);
+  auto &res = impl_->verifyResult;
+@COMMIT@
+  position_ += rows;
+  history_.resize(position_);
+  impl_->verifyPending = false;
+  const auto &logits = res.@LOGITS@;
+  impl_->takeResult(-1, logits.aligned + logits.offset + (rows - 1) * logits.strides[1],
+                    true);
+  timer.lap(impl_->timing.commitNs);
+}
+
+const float *ModelSession::stateData(int i) const {
+  if (i < 0 || i >= kNumStates)
+    throw std::out_of_range("[Qwen4] invalid state index");
+  return impl_->states[i].aligned + impl_->states[i].offset;
+}
+
+"""
+
+
+def _verify_impl(abi):
+    verify = abi["forward_verify"]
+    fields = {r: f"r{i}" for i, r in enumerate(verify["results"])}
+    args = ["&impl_->f32Desc", "&impl_->i8Desc"] + [
+        _arg_expr(r, "verifyInputs") for r in verify["inputs"]
+    ]
+    take_kv = []
+    for role, field in fields.items():
+        if isinstance(role, int) and role >= 0:
+            base = f"impl_->verifyResult.{field}"
+            take_kv.append(
+                f"    impl_->takeResult({role}, {base}.aligned + {base}.offset, false);"
+            )
+    commit = []
+    for i, gdr in abi["commit"]["gdr"].items():
+        mixed, g, beta = (fields[f"{r}:{i}"] for r in ("conv_out", "g", "beta"))
+        qk, values = gdr["hk"] * gdr["dk"], gdr["hv"] * gdr["dv"]
+        commit.append(
+            f"  commitGdr(impl_->gdrCommit[{i}], impl_->states[{i}], res.{mixed},\n"
+            f"            res.{g}, res.{beta}, {qk}, {values}, rows);"
+        )
+    for i, conv in abi["commit"]["conv"].items():
+        field = fields[f"conv_x:{i}"]
+        commit.append(
+            f"  commitConv(impl_->states[{i}], res.{field}, {conv['span']}, rows);"
+        )
+    return (
+        _VERIFY_IMPL.replace("@VERIFY_ARGS@", ", ".join(args))
+        .replace("@TAKE_KV@", "\n".join(take_kv))
+        .replace("@COMMIT@", "\n".join(commit))
+        .replace("@LOGITS@", fields[-1])
+        .replace("@HIDDEN@", fields["hidden"])
+    )
+
+
 def gen(config: dict, abi: dict, ngram: dict) -> tuple[str, str]:
     shape = config["shape"]
     weights = {w["tag"]: w for w in config["weights"]}
     chunk = int(config["prefill_chunk"])
     states = abi["states"]
+    verify = "forward_verify" in abi
     if any(len(s["shape"]) != 4 for s in states):
         raise ValueError("qwen4: every state must be rank 4")
     header = _PROLOGUE.format(name="ModelSession.h") + _HEADER.format(
@@ -415,6 +582,22 @@ def gen(config: dict, abi: dict, ngram: dict) -> tuple[str, str]:
         f32_elements=weights["f32_params"]["num_elements"],
         i8_elements=weights["i8_params"]["num_elements"],
     )
+    if verify:
+        state_shapes = ", ".join(
+            "{" + ", ".join(map(str, s["shape"])) + "}" for s in states
+        )
+        kv_states = ", ".join(
+            "true" if s["name"].startswith(("k", "v")) else "false"
+            for s in states
+        )
+        state_metadata = (
+            "  // Layout of the buffers returned by stateData().\n"
+            f"  static constexpr intptr_t stateShapes[{len(states)}][4] = {{{state_shapes}}};\n"
+            f"  static constexpr bool stateIsKV[{len(states)}] = {{{kv_states}}};\n"
+        )
+        header = header.replace(
+            "\nprivate:", _VERIFY_API + state_metadata + "\nprivate:", 1
+        )
 
     heads = len(ngram["head_vocab_sizes"])
     out = [_PROLOGUE.format(name="ModelSession.cpp")]
@@ -442,22 +625,39 @@ def gen(config: dict, abi: dict, ngram: dict) -> tuple[str, str]:
         + ", ".join("{" + ", ".join(map(str, s["shape"])) + "}" for s in states)
         + "};",
     ]
+    if verify:
+        consts.append(
+            f"constexpr int kVerifyRows = {int(config['verify_rows'])};"
+        )
     top = _IMPL_TOP.replace(
         "namespace {\n", "namespace {\n\n" + "\n".join(consts) + "\n", 1
     )
+    if verify:
+        top = top.replace(
+            "  ~Timing() {",
+            "  long long verifyNs = 0, commitNs = 0;\n"
+            "  ~Timing() {\n"
+            "    if (on)\n"
+            '      std::fprintf(stderr, "[Qwen4] verify %.1f ms; commit %.1f ms\\n",\n'
+            "                   verifyNs / 1e6, commitNs / 1e6);",
+            1,
+        )
     out.append(top)
 
     # Result structs and function types.
     fns = {}
-    for phase, name in (
+    phases = [
         ("prefill", "forward_prefill"),
         ("decode", "forward_decode"),
-    ):
+    ]
+    if verify:
+        phases.append(("verify", "forward_verify"))
+    for phase, name in phases:
         fabi = abi[name]
         fields = []
         for i, r in enumerate(fabi["results"]):
-            ty = "Desc<float, 3>" if r == -1 else "Desc<float, 4>"
-            fields.append(f"  {ty} r{i};")
+            rank = 3 if r == -1 else 2 if isinstance(r, str) else 4
+            fields.append(f"  Desc<float, {rank}> r{i};")
         out.append(
             f"struct {phase.capitalize()}Result {{\n"
             + "\n".join(fields)
@@ -469,6 +669,12 @@ def gen(config: dict, abi: dict, ngram: dict) -> tuple[str, str]:
             f"using {phase.capitalize()}Fn = void (*)({phase.capitalize()}Result *, {params});\n"
         )
         fns[phase] = fabi
+    if verify:
+        out.append(
+            "using GdrCommitFn = void (*)(Desc<float, 2> *, Desc<float, 2> *,\n"
+            "                            Desc<float, 2> *, Desc<float, 2> *,\n"
+            "                            Desc<float, 4> *, Desc<long long, 1> *);\n"
+        )
     out.append("} // namespace\n")
 
     impl = r"""
@@ -663,6 +869,41 @@ void ModelSession::forward(int count, bool chunk, bool needLogits) {
   timer.lap(chunk ? impl_->timing.prefillNgramNs : impl_->timing.decodeNgramNs);
   impl_->arenaReset();
 """
+    if verify:
+        gdr_symbols = "".join(
+            f"    gdrCommit[{i}] = reinterpret_cast<GdrCommitFn>(\n"
+            f'        sym("_mlir_ciface_{entry["kernel"]}", true));\n'
+            for i, entry in abi["commit"]["gdr"].items()
+        )
+        impl = (
+            impl.replace(
+                "  Inputs prefill, decode;\n",
+                "  Inputs prefill, decode, verifyInputs;\n"
+                "  VerifyResult verifyResult;\n"
+                "  bool verifyPending = false, verifyResultValid = false;\n"
+                "  VerifyFn verifyFn = nullptr;\n"
+                "  GdrCommitFn gdrCommit[kNumStates] = {};\n",
+            )
+            .replace(
+                "    prefillFn = reinterpret_cast<PrefillFn>(",
+                '    verifyFn = reinterpret_cast<VerifyFn>(sym("_mlir_ciface_forward_verify", true));\n'
+                + gdr_symbols
+                + "    prefillFn = reinterpret_cast<PrefillFn>(",
+            )
+            .replace(
+                "  impl_->decode.allocate(1);",
+                "  impl_->decode.allocate(1);\n  impl_->verifyInputs.allocate(kVerifyRows);",
+            )
+            .replace(
+                "void ModelSession::resetPosition() {\n",
+                "void ModelSession::resetPosition() {\n"
+                "  impl_->verifyPending = impl_->verifyResultValid = false;\n",
+            )
+            .replace(
+                "  impl_->arenaReset();\n",
+                "  impl_->verifyResultValid = false;\n  impl_->arenaReset();\n",
+            )
+        )
     out.append(impl)
     for phase in ("prefill", "decode"):
         fabi = fns[phase]
@@ -684,8 +925,7 @@ void ModelSession::forward(int count, bool chunk, bool needLogits) {
             )
         lines.append("  }")
         out.append("\n".join(lines) + "\n")
-    out.append(
-        r"""  timer.lap(chunk ? impl_->timing.prefillCallNs : impl_->timing.decodeCallNs);
+    tail = r"""  timer.lap(chunk ? impl_->timing.prefillCallNs : impl_->timing.decodeCallNs);
   position_ += count;
 }
 
@@ -730,7 +970,17 @@ void ModelSession::decode(int tokenId) {
 } // namespace runtime
 } // namespace buddy
 """
-    )
+    if verify:
+        tail = tail.replace(
+            "void ModelSession::decode(int tokenId) {\n",
+            "void ModelSession::decode(int tokenId) {\n"
+            "  if (impl_->verifyPending)\n"
+            '    throw std::logic_error("[Qwen4] commit the pending verification first");\n',
+        ).replace(
+            "} // namespace runtime\n",
+            _verify_impl(abi) + "} // namespace runtime\n",
+        )
+    out.append(tail)
     return header, "".join(out)
 
 

@@ -68,3 +68,20 @@ D=spec-decoding/04-verify-graph
 每轮上板前核对磁盘可写、空闲内存及负载，校验已上传的基准二进制 SHA-256，然后
 在 K3 上设置 8 个工作线程，绑定到 A100 核并运行基准。基准先在计时区外逐位检查，
 再把 CSV 写到标准输出、比较结果和内存峰值写到标准错误。两轮使用相同的二进制。
+
+## 验证图与会话
+
+`k3_w4g32_verify3.json` 启用三行验证。`ModelSession::verify()` 返回每行的 logits
+和 mixer 前的 hidden，KV 写入这批词的位置。`commit(rows)` 更新前 `rows` 行的 GDR
+及卷积状态，并前移位置。已提交批次的 `verifyLogits()` 和 `verifyHidden()` 可读到
+下一次前向调用。关闭验证选项时，导入和会话生成的 17 个小模型产物与基线逐字节一致。
+
+`verify_check` 用一次普通贪心解码作为逐位参考，再校验验证回放与混合解码的 logits、
+循环状态及已提交的 KV。两种模式都会在 CSV 中分别记录验证、提交和普通解码的耗时。
+
+```text
+verify_check MODEL_SO F32 INT4 NGRAM IDS.txt STEPS OUT.csv [SEED]
+```
+
+`IDS.txt` 每个空白分隔的整数代表一个提示 token。编译机测试以提示长度 1、19 和 70
+各跑 5 个种子，覆盖验证恰好读到上下文末尾的情况。
