@@ -1,0 +1,2 @@
+[Qwen4] verify 0.0 ms; commit 0.0 ms
+[Qwen4] n-gram lookups 6.2 ms (prefill) 348.6 ms (decode); calls 6256.8 ms (prefill) 36266.9 ms (decode)
