@@ -3,8 +3,8 @@
 The text decoder of Qwen4-35B-A3B runs on the 8 A100 cores of a SpacemiT K3
 with the `w4g32` variant of [K3DeepSeekR1.md](K3DeepSeekR1.md): int4
 weights with one f16 scale per 32 rows, kernels generated per shape by
-`import_model.py`. Prompts are text; the vision encoder and the MTP layer
-are not built.
+`import_model.py`. Prompts are text. The `k3_w4g32_mtp2` variant also
+builds the model's multi-token prediction (MTP) layer.
 
 The decoder has 40 layers: 30 Gated DeltaNet (linear attention) layers and
 10 sparse-attention layers, each followed by a MoE block of 256 experts (8
@@ -60,34 +60,46 @@ The weights and the arena of a 512-token prefill call (7.7 GB, faulted in
 when the model loads: `arena_prefault_mb` of the spec) take ~30 GB of the
 board's 32 GB.
 
-### Test the speculative decoder with a replay file
+### Speculative decoding
 
-For a three-row verification graph, use `k3_w4g32_verify3.json` with the
-build options above. Set `--target models/qwen4_moe/qwen4_moe_model.so`
-to build the model library, and then build its runner:
+Use `k3_w4g32_mtp2.json` with the build options above for two MTP drafts
+and a three-row verification graph. Set
+`--target models/qwen4_moe/qwen4_moe_model.so` to build the model library
+and the two MTP weight files, then build the runner and CLI:
 
 ```bash
 cmake --build build --target models/qwen4_moe/qwen4_moe_runner.so
 make riscv-cli
 ```
 
-Use a `buddy-cli` with `--draft-tokens` and an existing, unpacked payload.
-The two library overrides select the verification model and its runner.
-The weights, vocabulary and dependencies come from the manifest.
+An existing, unpacked Qwen4 payload supplies the main weights, n-gram
+table, vocabulary and dependencies through its manifest. The two library
+overrides point to the MTP build. For a manifest without the MTP constants,
+set `BUDDY_QWEN4_MTP_DIR` to the directory containing
+`mtp-w4g32-f32.data` and `mtp-w4g32-q4.data`.
 
 ```bash
 BUDDY_RAX_PAYLOAD_DIR=/path/to/rax_payload \
-BUDDY_QWEN4_DRAFT_IDS=/path/to/replay.ids \
+BUDDY_QWEN4_MTP_DIR=/path/to/mtp-build/models/qwen4_moe \
 buddy-cli --model qwen4_moe.rax --model-so /path/to/qwen4_moe_model.so \
   --runner-so /path/to/qwen4_moe_runner.so --draft-tokens 2 --prompt "..."
 ```
 
-Drafts currently come from a file and are for testing. The file contains
-whitespace-separated output token IDs. Its first ID is the token sampled
-from prefill. Record these IDs for the same prompt and sampling options
-using `--draft-tokens 0 --stream-jsonl`. The default is `--draft-tokens 0`.
-Set `BUDDY_QWEN4_TIMING=1` to keep speculation statistics on stderr during
-JSON Lines runs.
+With `--draft-tokens 2`, the MTP layer uses the main model's embedding
+table and the first 131072 rows of its LM head. The main model verifies
+the drafts and determines the emitted tokens. The default
+`--draft-tokens 0` runs ordinary decoding without loading MTP weights.
+
+For replay tests, set `BUDDY_QWEN4_DRAFT_IDS=/path/to/replay.ids` to
+override MTP drafting. The replay-only `k3_w4g32_verify3.json` build also
+accepts this setting. The file contains whitespace-separated output token
+IDs, starting with the token sampled from prefill. Record it for the same
+prompt and sampling options with `--draft-tokens 0 --stream-jsonl`.
+
+`BUDDY_QWEN4_TIMING=1` prints speculation statistics on stderr, including
+during JSON Lines runs. For MTP runs it also reports average MTP layer and
+LM head time per draft, total K/V repair time and total MTP prompt
+prefill time.
 
 ## How it works
 
@@ -98,6 +110,7 @@ JSON Lines runs.
 | The n-gram embedding: the runtime hashes the token history (the same hash as transformers) and looks the 16 rows of each token up in an int8 table it maps from the `.rax` (one f32 scale per row). The table (21 GB) does not fit in memory: before the lookups of a call the session asks for all their pages at once (`madvise(MADV_WILLNEED)`), so that the reads of the disk overlap | `qwen4_moe.ngram_ids`, `models/qwen4_moe/codegen/gen_session.py` |
 | Custom ops traced as one node each, replaced by K3 kernels: the gated delta rule with the gated RMSNorm of its output, attention over the KV cache, the q / k norms and partial RoPE of the gated attention with the sigmoid of its gate, the causal convolutions, the group RMSNorms and the mixing / injection of the hyper-connections, the MoE block with its gated shared expert | `frontend/Python/linear_attention.py`, `cache_attention.py`, `hyper_connection.py`, `moe.py`; `k3_w4.py` |
 | The arguments and results of the compiled functions (Dynamo orders the inputs by first use), recorded and checked against the exported MLIR; the session is generated from them after the import | `import_model.py` (`write_qwen4_abi`), `gen_session.py` (`SESSION_SCRIPT` of `buddy_add_model`) |
+| The MTP layer drafts one token at a time. Two K/V-only graphs populate the prompt cache and repair the cache for committed verification rows. All three graphs share the same packed MTP weights. | `tools/buddy-codegen/qwen4_moe.py` (`Qwen4MtpStep`), `gen_session.py` (`MtpDrafter`) |
 
 The gated delta rule kernel runs each value head's tokens in order: for each
 token, one pass over the 128 x 128 state decays it and computes its
@@ -185,3 +198,7 @@ the argmax the same for 30 of 34 rows (the first working build: 0.949,
   `test_k3_w4_attention_rewrite.py`, `test_k3_w4_hyper_connection_rewrite.py`,
   `test_k3_w4_moe_shared_rewrite.py`: the graph rewrites of those operations
   and the shapes they refuse.
+- `tests/Python/test_qwen4_moe_mtp.py` and
+  `test_qwen4_moe_mtp_session.py`: MTP import, draft logits against the
+  PyTorch reference, generated-token agreement and K/V cache checks
+  across prefill, verification and the decode-based prompt tail.

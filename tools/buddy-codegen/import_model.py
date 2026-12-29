@@ -2114,8 +2114,11 @@ def export_mtp_graphs(graphs, main_graph, head_kernel, config, tc, output_dir):
     ]
     abi = {
         "kv_shape": cache,
+        "hidden_size": width,
+        "streams_size": tc.hc_count * width,
         "embedding_f32_offset": embed_offset,
         "lm_head_i8_offset": head_offset,
+        "lm_head_prefix_bytes": packed_bytes(width, config["mtp_vocab"]),
         "lm_head_kernel": head_kernel,
     }
     rows = {

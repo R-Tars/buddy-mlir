@@ -813,13 +813,18 @@ function(buddy_add_model)
       VERBATIM
     )
   elseif(NOT MDL_CUSTOM_QWEN3_VL)
+    set(_mtp_manifest_deps)
+    if(MDL_MTP)
+      list(APPEND MDL_GEN_MANIFEST_ARGS --qwen4-abi "${BIN}/qwen4_abi.json")
+      list(APPEND _mtp_manifest_deps "${IMPORT_STAMP}" "${BIN}/qwen4_abi.json")
+    endif()
     add_custom_command(
       OUTPUT  "${GEN_RHAL}"
       COMMAND "${Python3_EXECUTABLE}" "${MDL_MANIFEST_SCRIPT}"
               --config "${GEN_CONFIG}" -o "${GEN_RHAL}"
               --runner-library "${RUNNER_PLUGIN_NAME}"
               ${MDL_GEN_MANIFEST_ARGS}
-      DEPENDS "${GEN_CONFIG}" "${MDL_MANIFEST_SCRIPT}"
+      DEPENDS "${GEN_CONFIG}" "${MDL_MANIFEST_SCRIPT}" ${_mtp_manifest_deps}
       COMMENT "[${MDL_NAME}] Generating ${MDL_NAME}.mlir (RHAL manifest)"
       VERBATIM
     )

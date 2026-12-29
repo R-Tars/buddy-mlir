@@ -31,16 +31,18 @@
 #include "buddy/runtime/llm/TextGeneration.h"
 #include "buddy/runtime/models/ModelSession.h"
 
+#ifdef BUDDY_QWEN4_MOE_VERIFY_ROWS
+#include "Qwen4ReplayDrafter.h"
+#endif
+
 #include "buddy/Core/Container.h"
 
 using buddy::Text;
 
 #include <algorithm>
-#include <charconv>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
-#include <fstream>
 #include <iostream>
 #include <optional>
 #include <stdexcept>
@@ -58,47 +60,42 @@ std::string reasoningEffort() {
   return env && *env ? std::string(env) : std::string("off");
 }
 
-#ifdef BUDDY_QWEN4_MOE_VERIFY_ROWS
-/// Replays recorded output token IDs for testing the verification runtime.
-class ReplayDrafter final : public Drafter {
-public:
-  explicit ReplayDrafter(int vocabSize) {
-    const char *path = std::getenv("BUDDY_QWEN4_DRAFT_IDS");
-    if (!path || !*path)
-      throw std::runtime_error("Qwen4 has no draft model yet. Set "
-                               "BUDDY_QWEN4_DRAFT_IDS to a replay file.");
-    std::ifstream file(path);
-    if (!file)
-      throw std::runtime_error(std::string("Cannot read draft IDs: ") + path);
-    for (std::string field; file >> field;) {
-      const char *end = field.data() + field.size();
-      int id;
-      const auto parsed = std::from_chars(field.data(), end, id);
-      if (parsed.ec != std::errc{} || parsed.ptr != end || id < 0 ||
-          id >= vocabSize)
-        throw std::runtime_error(std::string("Invalid draft ID in ") + path);
-      ids_.push_back(id);
-    }
-    if (!file.eof() || ids_.empty())
-      throw std::runtime_error(std::string("Cannot load draft IDs: ") + path);
+#ifdef BUDDY_QWEN4_MOE_MTP
+std::vector<std::string> mtpManifestPaths(ModelManifest &manifest) {
+  std::vector<std::string> paths(2);
+  for (const auto &constant : manifest.constants) {
+    int index = constant.name == "mtp_f32"  ? 0
+                : constant.name == "mtp_q4" ? 1
+                                            : -1;
+    if (index < 0)
+      continue;
+    if (constant.storage != rhal::rax::ConstantStorage_External ||
+        constant.path.empty() || !paths[index].empty())
+      throw std::runtime_error("Invalid Qwen4 MTP constant: " + constant.name);
+    paths[index] = constant.path;
+    auto &weights = manifest.weightPaths;
+    auto found = std::find(weights.begin(), weights.end(), constant.path);
+    if (found == weights.end())
+      throw std::runtime_error(
+          "Qwen4 MTP constant has no external weight path");
+    weights.erase(found);
   }
+  return paths;
+}
 
-  void reset() override { position_ = 0; }
-  void prefill(Text<size_t, 2> &) override { reset(); }
-  void accept(int rows) override { position_ += rows; }
-
-  std::vector<int> draft(int, int n) override {
-    if (position_ >= ids_.size() || ids_.size() - position_ <= 1)
-      return {};
-    const size_t first = position_ + 1;
-    const size_t count = std::min(static_cast<size_t>(n), ids_.size() - first);
-    return {ids_.begin() + first, ids_.begin() + first + count};
-  }
-
-private:
-  std::vector<int> ids_;
-  size_t position_ = 0;
-};
+std::vector<std::string> mtpWeightPaths(std::vector<std::string> paths) {
+  if (!paths[0].empty() && !paths[1].empty())
+    return paths;
+  if (!paths[0].empty() || !paths[1].empty())
+    throw std::runtime_error("Qwen4 manifest must specify both MTP constants");
+  const char *directory = std::getenv("BUDDY_QWEN4_MTP_DIR");
+  if (!directory || !*directory)
+    throw std::runtime_error("Qwen4 MTP weights are absent from the manifest. "
+                             "Set BUDDY_QWEN4_MTP_DIR.");
+  const std::filesystem::path dir(directory);
+  return {(dir / "mtp-w4g32-f32.data").string(),
+          (dir / "mtp-w4g32-q4.data").string()};
+}
 #endif
 } // namespace
 
@@ -151,16 +148,32 @@ void Qwen4MoeRunner::run(const RunConfig &cfgIn) {
 
   LLMSession *generationSession = session.get();
 #ifdef BUDDY_QWEN4_MOE_VERIFY_ROWS
-  std::optional<ReplayDrafter> drafter;
+  std::unique_ptr<Drafter> drafter;
   std::optional<SpeculativeSession> speculative;
+#ifdef BUDDY_QWEN4_MOE_MTP
+  auto mtpPaths = mtpManifestPaths(manifest);
+#endif
   if (cfg.draftTokens != 0) {
     if (cfg.draftTokens != session->maxDrafts())
       throw std::runtime_error("Qwen4-MoE --draft-tokens must be 0 or " +
                                std::to_string(session->maxDrafts()) + ".");
-    drafter.emplace(session->vocabSize());
+#ifdef BUDDY_QWEN4_MOE_MTP
+    if (const char *replay = std::getenv("BUDDY_QWEN4_DRAFT_IDS");
+        replay && *replay) {
+      drafter = std::make_unique<ReplayDrafter>(session->vocabSize());
+    } else {
+      session->loadDraftWeights(mtpWeightPaths(std::move(mtpPaths)));
+      drafter = std::make_unique<MtpDrafter>(*session);
+    }
+    // Estimated K3 cost is 173 ms per round (158.0 + 15.3 for two
+    // drafts) and 96.9 ms per plain decode step.
+    generationSession = &speculative.emplace(*session, *drafter, 1.8);
+#else
+    drafter = std::make_unique<ReplayDrafter>(session->vocabSize());
     // On K3 a verification round costs about 183 ms and a plain decode step
     // costs 95.9 ms. Disable speculation below 1.9 tokens per round.
     generationSession = &speculative.emplace(*session, *drafter, 1.9);
+#endif
   }
 #endif
 

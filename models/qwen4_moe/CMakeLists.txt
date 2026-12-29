@@ -39,6 +39,7 @@ buddy_add_model(
   NAME qwen4_moe
   SPEC "${BUDDY_QWEN4_MOE_SPEC}"
   RUNNER_SRC Qwen4MoeRunner.cpp
+  RUNNER_HDR Qwen4ReplayDrafter.h
   RUNNER_PLUGIN_SRC Qwen4MoeRunnerPlugin.cpp
   HF_CONFIG "${BUDDY_QWEN4_MOE_HF_CONFIG}"
   LOCAL_MODEL "${BUDDY_QWEN4_MOE_LOCAL_MODEL}"
