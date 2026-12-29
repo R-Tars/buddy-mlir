@@ -1,4 +1,15 @@
-162.725470 ms
+# K3 验证图
+
+真实模型的四条 128 步用例中，验证回放和混合解码的 logits、循环状态和已提交 KV
+均与普通解码逐位一致。接受 3 行时，验证加提交的合并中位数为 **148.710 ms**，低于
+**187 ms** 门槛。1800 token 长上下文也逐位一致，中位数为 **165.805 ms**。
+
+四条正式用例的普通解码中位数为 95.943 ms。按平均接受 2.44 行和任务给定的草稿耗时
+推算，平均提速为 1.277 倍。[计时表和估算](data/k3-verify.txt)
+
+[代码](data/k3-verify-code.csv) · [数学](data/k3-verify-math.csv) ·
+[摘要](data/k3-verify-summary.csv) · [聊天](data/k3-verify-chat.csv) ·
+[长上下文](data/k3-verify-long.csv) · [汇总脚本](bench/summarize.py)
 
 ## K3 内核测速
 
