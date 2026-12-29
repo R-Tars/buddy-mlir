@@ -13,8 +13,8 @@
 // limitations under the License.
 //===----------------------------------------------------------------------===//
 
-// RUN: buddy-speculative-session-test %S/Inputs/speculative-session/vocab.txt
-// 2>&1 | FileCheck %s
+// RUN: buddy-speculative-session-test \
+// RUN:   %S/Inputs/speculative-session/vocab.txt 2>&1 | FileCheck %s
 
 #include "buddy/runtime/llm/SpeculativeSession.h"
 #include "buddy/runtime/llm/ServingGeneration.h"
