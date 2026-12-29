@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run one Qwen4 replay case on K3 and sample available memory."""
+"""Run one Qwen4 case on K3 and sample available memory."""
 
 import argparse
 import json
@@ -40,9 +40,17 @@ export TMPDIR="$PWD/tmp" BUDDY_RAX_PAYLOAD_DIR="$PWD/rax_payload"
 ulimit -c 0
 echo 1000 > /proc/self/oom_score_adj
 echo 0 > /proc/set_ai_thread
-exec ./bin-013/buddy-cli --model qwen4_moe.rax \
-  --model-so "$PWD/bin-012/qwen4_moe_model.so" \
-  --runner-so "$PWD/bin-013/qwen4_moe_runner.so" "$@"
+if test "$1" = mtp2; then
+  bin=bin-018
+  model=bin-018
+else
+  bin=bin-013
+  model=bin-012
+fi
+shift
+exec "./$bin/buddy-cli" --model qwen4_moe.rax \
+  --model-so "$PWD/$model/qwen4_moe_model.so" \
+  --runner-so "$PWD/$bin/qwen4_moe_runner.so" "$@"
 """
 
 
@@ -96,6 +104,23 @@ def run_case(directory, request, defer_busy=False):
     if defer_busy:
         environment["BUDDY_K3_DEFERRED_FILE"] = str(deferred)
     draft_ids = request["draft_ids"]
+    model_build = request.get("model_build", "replay")
+    mtp = request.get("mtp", False)
+    if model_build == "mtp2":
+        for key in (
+            "BUDDY_QWEN4_DRAFT_IDS",
+            "BUDDY_QWEN4_MTP_DIR",
+            "BUDDY_QWEN4_DRAFT_LOG",
+            "BUDDY_QWEN4_MIN_TOKENS_PER_ROUND",
+        ):
+            environment.pop(key, None)
+        if mtp:
+            environment["BUDDY_QWEN4_MTP_DIR"] = str(QWEN / "bin-018")
+            if request["log_drafts"]:
+                environment["BUDDY_QWEN4_DRAFT_LOG"] = str(
+                    directory / "mtp-drafts.csv"
+                )
+                environment["BUDDY_QWEN4_MIN_TOKENS_PER_ROUND"] = "0"
     if draft_ids is not None:
         path = directory / "draft.ids"
         with path.open("x") as file:
@@ -106,13 +131,14 @@ def run_case(directory, request, defer_busy=False):
         "-c",
         START,
         "run-on-k3",
+        model_build,
         "--prompt",
         request["prompt"],
         "--max-tokens",
         str(request["max_tokens"]),
         "--stream-jsonl",
         "--draft-tokens",
-        "0" if draft_ids is None else "2",
+        "2" if mtp or draft_ids is not None else "0",
         *request["sampling"],
     ]
     with (directory / "health.txt").open("x") as health:

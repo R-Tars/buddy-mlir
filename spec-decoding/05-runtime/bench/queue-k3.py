@@ -45,6 +45,7 @@ class Queue:
         self.runs = self.root / "runs"
         self.runner = self.root / "run-on-k3.py"
         self.board = self.root.parent.parent
+        self.model_build = None
         self.benchmark = bench.Benchmark(
             argparse.Namespace(local=True, work=self.runs, inbox=None)
         )
@@ -165,13 +166,27 @@ class Queue:
             )
         return directory, process_status
 
-    def run_case(self, label, prompt, *, steps=448, drafts=None, sampling=()):
+    def run_case(
+        self,
+        label,
+        prompt,
+        *,
+        steps=448,
+        drafts=None,
+        sampling=(),
+        mtp=False,
+        log_drafts=False,
+    ):
         request = {
             "prompt": prompt["text"],
             "max_tokens": steps,
             "draft_ids": drafts,
             "sampling": list(sampling),
         }
+        if self.model_build:
+            request.update(
+                model_build=self.model_build, mtp=mtp, log_drafts=log_drafts
+            )
         self.status["current"] = {
             "label": label,
             "phase": "preflight",
@@ -193,7 +208,17 @@ class Queue:
             if status == 0:
                 self.status["current"]["phase"] = "validating"
                 self.publish()
-                return (*bench.case_result(directory, drafts), "new")
+                result = bench.case_result(
+                    directory,
+                    drafts,
+                    mtp=mtp,
+                    mtp_build=self.model_build == "mtp2",
+                )
+                if log_drafts:
+                    bench.check_mtp_log(
+                        directory, result[0], result[2], prompt["tokens"]
+                    )
+                return (*result, "new")
             marker = directory / "deferred.txt"
             stdout = directory / "stdout.jsonl"
             if (
@@ -238,8 +263,15 @@ class Queue:
         self.publish()
 
     def compare(self, label, prompt, result, expected, drafts):
+        directory = self.runs / self.status["current"]["attempt"]
         bench.require_match(
-            label, result[:2], expected, drafts, prompt["tokens"]
+            label,
+            result[:2],
+            expected,
+            drafts,
+            prompt["tokens"],
+            mtp=self.model_build == "mtp2" and result[2]["rounds"] > 0,
+            draft_log=directory / "mtp-drafts.csv",
         )
 
     def sampled_pair(self, prompt, previous=None):
@@ -298,35 +330,85 @@ class Queue:
     def ids(self, name):
         return [int(token) for token in (self.root / name).read_text().split()]
 
+    def mtp_cases(self, config, prompts):
+        self.model_build = "mtp2"
+        for key in (9, *[i for i in range(12) if i != 9]):
+            prompt = prompts[key]
+            ids = self.ids(f"a-{key}.ids")
+            expected = ids, ids[-1] in (248044, 248046)
+            label = f"p-{key}"
+            plain = self.run_case(label, prompt)
+            self.compare(label, prompt, plain, expected, None)
+            self.finish_case(label, "P", prompt, plain)
+            for group, log_drafts in (("M0", True), ("M1", False)):
+                label = f"{group.lower()}-{key}"
+                result = self.run_case(
+                    label, prompt, mtp=True, log_drafts=log_drafts
+                )
+                self.compare(label, prompt, result, plain[:2], None)
+                self.finish_case(label, group, prompt, result)
+
+        for key in (0, 9):
+            prompt = prompts[key]
+            label = f"e-plain-{key}"
+            plain = self.run_case(label, prompt, sampling=bench.SAMPLING)
+            self.finish_case(
+                label, "E-plain", prompt, plain, identical="reference"
+            )
+            label = f"e-mtp-{key}"
+            result = self.run_case(
+                label, prompt, sampling=bench.SAMPLING, mtp=True
+            )
+            self.compare(label, prompt, result, plain[:2], None)
+            self.finish_case(label, "E-mtp", prompt, result)
+
+        prompt = config["long_prompts"][0]
+        key = prompt["id"]
+        label = f"f-plain-{key}"
+        plain = self.run_case(label, prompt, steps=bench.MAX_CONTEXT)
+        if (
+            plain[1]
+            or len(plain[0]) - 1 != bench.MAX_CONTEXT - prompt["tokens"]
+        ):
+            raise RuntimeError(
+                f"{label}: ordinary decode did not fill the context"
+            )
+        self.finish_case(label, "F-plain", prompt, plain, identical="reference")
+        label = f"f-mtp-{key}"
+        result = self.run_case(label, prompt, steps=bench.MAX_CONTEXT, mtp=True)
+        self.compare(label, prompt, result, plain[:2], None)
+        self.finish_case(label, "F-mtp", prompt, result)
+
+    def replay_cases(self, cfg, prompts):
+        prompt = prompts[9]
+        expected = self.ids("a-9.ids"), cfg["a9_stopped"]
+        for group, drafts in (("C", expected[0]), ("D", self.ids("d-9.ids"))):
+            label = f"{group.lower()}-9"
+            result = self.run_case(label, prompt, drafts=drafts)
+            self.compare(label, prompt, result, expected, drafts)
+            row = result[2]
+            if group == "D" and (
+                row["rounds"] != 32
+                or row["accepted_drafts"]
+                or not row["plain_steps"]
+            ):
+                raise RuntimeError(
+                    "D/9: did not switch off after 32 incorrect rounds"
+                )
+            self.finish_case(label, group, prompt, result)
+        self.sampled_pair(prompt)
+        self.long_pair(cfg["long_prompts"])
+        self.sampled_pair(prompts[0], (self.ids("e-0.ids"), cfg["e0_stopped"]))
+
     def run(self):
         self.publish()
         try:
             cfg = json.loads((self.root / "queue.json").read_text())
             prompts = {p["id"]: p for p in cfg["prompts"]}
-            prompt = prompts[9]
-            expected = self.ids("a-9.ids"), cfg["a9_stopped"]
-            for group, drafts in (
-                ("C", expected[0]),
-                ("D", self.ids("d-9.ids")),
-            ):
-                label = f"{group.lower()}-9"
-                result = self.run_case(label, prompt, drafts=drafts)
-                self.compare(label, prompt, result, expected, drafts)
-                row = result[2]
-                if group == "D" and (
-                    row["rounds"] != 32
-                    or row["accepted_drafts"]
-                    or not row["plain_steps"]
-                ):
-                    raise RuntimeError(
-                        "D/9: did not switch off after 32 incorrect rounds"
-                    )
-                self.finish_case(label, group, prompt, result)
-            self.sampled_pair(prompt)
-            self.long_pair(cfg["long_prompts"])
-            self.sampled_pair(
-                prompts[0], (self.ids("e-0.ids"), cfg["e0_stopped"])
-            )
+            if cfg.get("model_build") == "mtp2":
+                self.mtp_cases(cfg, prompts)
+            else:
+                self.replay_cases(cfg, prompts)
         except WaitLimitReached as error:
             self.status.update(state="gave-up", error=str(error))
         except Exception as error:

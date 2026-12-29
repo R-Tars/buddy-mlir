@@ -3,6 +3,7 @@
 
 import argparse
 import csv
+import importlib
 import io
 import itertools
 import json
@@ -37,6 +38,12 @@ TIMING = re.compile(
     r"n-gram lookups [\d.]+ ms \(prefill\) ([\d.]+) ms \(decode\); "
     r"calls [\d.]+ ms \(prefill\) ([\d.]+) ms \(decode\)"
 )
+GENERATION = re.compile(r"generation prefill_ms=([\d.]+) decode_ms=([\d.]+)")
+MTP_TIMING = re.compile(
+    r"MTP (\d+) drafts; layer ([\d.]+) ms/draft; head ([\d.]+) ms/draft; "
+    r"repair ([\d.]+) ms; prefill ([\d.]+) ms"
+)
+VERIFY_TIMING = re.compile(r"verify ([\d.]+) ms; commit ([\d.]+) ms")
 FIELDS = [
     "group",
     "prompt",
@@ -111,7 +118,7 @@ def locate_output(index, output, drafts, prompt_tokens):
     return location
 
 
-def case_result(directory, drafts):
+def case_result(directory, drafts, *, mtp=False, mtp_build=False):
     label = directory.name
     ids, stopped = read_tokens(directory / "stdout.jsonl")
     stderr = (directory / "stderr.txt").read_text()
@@ -122,7 +129,7 @@ def case_result(directory, drafts):
         )
     if memory < 1024 * 1024:
         raise RuntimeError(f"{label} fell below 1 GiB of available memory")
-    if drafts is None:
+    if drafts is None and not mtp:
         timing = TIMING.search(stderr)
         if not timing:
             raise RuntimeError(f"missing ordinary decode timing for {label}")
@@ -158,10 +165,67 @@ def case_result(directory, drafts):
         "decode_tok_s": rate,
         "min_available_kib": memory,
     }
+    if mtp_build:
+        generation = GENERATION.search(stderr)
+        verify = VERIFY_TIMING.search(stderr)
+        if not generation or not verify:
+            raise RuntimeError(
+                f"missing generation or verification timing for {label}"
+            )
+        row["prefill_ms"], row["decode_ms"] = map(float, generation.groups())
+        row["verify_ms"], row["commit_ms"] = map(float, verify.groups())
+        if row["decode_ms"] <= 0 and len(ids) > 1:
+            raise RuntimeError(f"{label}: nonpositive decode time")
+        if row["decode_ms"] > 0:
+            row["decode_tok_s"] = (
+                f"{(len(ids) - 1) * 1000 / row['decode_ms']:.3f}"
+            )
+        if mtp:
+            timings = MTP_TIMING.search(stderr)
+            if not timings or not rounds or int(timings[1]) != 2 * rounds:
+                raise RuntimeError(
+                    f"{label}: missing or inconsistent MTP draft timing"
+                )
+            (
+                row["layer_ms_per_draft"],
+                row["head_ms_per_draft"],
+                row["repair_ms"],
+                row["mtp_prefill_ms"],
+            ) = map(float, timings.groups()[1:])
     return ids, stopped, row
 
 
-def require_match(label, actual, expected, drafts, prompt_tokens):
+def check_mtp_log(directory, ids, row, prompt_tokens):
+    with (directory / "mtp-drafts.csv").open() as stream:
+        records = list(csv.DictReader(stream))
+    if len(records) != row["rounds"]:
+        raise RuntimeError(f"{directory.name}: MTP log round count differs")
+    offset = 0
+    for record in records:
+        position = int(record["position"])
+        confirmed = int(record["confirmed"])
+        rows = int(record["rows"])
+        drafts = [int(record[f"draft{i}"]) for i in (1, 2)]
+        confidence = [float(record[f"confidence{i}"]) for i in (1, 2)]
+        if (
+            position != prompt_tokens + offset
+            or not 1 <= rows <= 3
+            or ids[offset : offset + rows] != [confirmed, *drafts][:rows]
+            or not all(0 <= token < 131072 for token in drafts)
+            or not all(0 < probability <= 1 for probability in confidence)
+        ):
+            raise RuntimeError(
+                f"{directory.name}: invalid MTP log at position {position}"
+            )
+        offset += rows
+    if offset != row["rounds"] + row["accepted_drafts"]:
+        raise RuntimeError(f"{directory.name}: MTP log accepted count differs")
+    return records
+
+
+def require_match(
+    label, actual, expected, drafts, prompt_tokens, *, mtp=False, draft_log=None
+):
     ids, stopped = actual
     if (ids, stopped) != expected:
         different = (
@@ -176,11 +240,21 @@ def require_match(label, actual, expected, drafts, prompt_tokens):
             else (len(ids) - 1, expected[1], stopped)
         )
         index, plain, speculative = different
-        location = (
-            locate_output(index, ids, drafts, prompt_tokens)
-            if drafts is not None
-            else ("prefill" if index == 0 else "ordinary decode")
-        )
+        location = "prefill" if index == 0 else "ordinary decode"
+        if drafts is not None:
+            location = locate_output(index, ids, drafts, prompt_tokens)
+        elif mtp and index:
+            location = "MTP decode"
+            if draft_log and draft_log.is_file():
+                position = prompt_tokens + index - 1
+                with draft_log.open() as stream:
+                    for number, row in enumerate(csv.DictReader(stream), 1):
+                        offset = position - int(row["position"])
+                        if 0 <= offset < int(row["rows"]):
+                            location = (
+                                f"MTP verification round {number}, row {offset}"
+                            )
+                            break
         raise RuntimeError(
             f"{label}: output index {index}, {location}, expected {plain}, got {speculative}"
         )
@@ -532,13 +606,27 @@ class Benchmark:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("work", type=Path)
-    parser.add_argument("--count", type=Path, required=True)
-    parser.add_argument("--vocab", type=Path, required=True)
+    parser.add_argument("--count", type=Path)
+    parser.add_argument("--vocab", type=Path)
     parser.add_argument("--host", default="k3")
     parser.add_argument(
         "--local",
         action="store_true",
         help="Run commands on this host without SSH or task inbox access",
     )
+    parser.add_argument(
+        "--mtp-queue",
+        action="store_true",
+        help="Use the prepared task 018 queue at WORK (requires --local)",
+    )
     parser.add_argument("--inbox", type=Path)
-    Benchmark(parser.parse_args()).run()
+    args = parser.parse_args()
+    if args.mtp_queue:
+        if not args.local:
+            parser.error("--mtp-queue requires --local")
+        raise SystemExit(
+            importlib.import_module("queue-k3").Queue(args.work).run()
+        )
+    if not args.count or not args.vocab:
+        parser.error("--count and --vocab are required without --mtp-queue")
+    Benchmark(args).run()

@@ -18,6 +18,7 @@ RUN_FILES = {
     "stderr.txt",
     "memory.tsv",
     "draft.ids",
+    "mtp-drafts.csv",
     "health.txt",
     "supervisor.log",
     "deferred.txt",

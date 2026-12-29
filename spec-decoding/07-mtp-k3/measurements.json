@@ -1,0 +1,102 @@
+[
+  {
+    "label": "p-9",
+    "stopped": false,
+    "loads": {
+      "before": "2.55 2.41 2.34 1/521 501080",
+      "after": "6.88 3.71 2.80 1/521 501531"
+    },
+    "group": "P",
+    "prompt": 9,
+    "prompt_tokens": 37,
+    "identical": "yes",
+    "output_tokens": 412,
+    "rounds": 0,
+    "accepted_drafts": 0,
+    "tokens_per_round": "0.000",
+    "plain_steps": 411,
+    "decode_tok_s": "10.111",
+    "min_available_kib": 1781976,
+    "prefill_ms": 6298.939,
+    "decode_ms": 40648.568,
+    "verify_ms": 0.0,
+    "commit_ms": 0.0
+  },
+  {
+    "label": "m0-9",
+    "stopped": false,
+    "loads": {
+      "before": "6.13 3.66 2.79 1/521 501583",
+      "after": "7.38 4.52 3.16 1/518 502023"
+    },
+    "group": "M0",
+    "prompt": 9,
+    "prompt_tokens": 37,
+    "identical": "yes",
+    "output_tokens": 412,
+    "rounds": 207,
+    "accepted_drafts": 204,
+    "tokens_per_round": "1.986",
+    "plain_steps": 0,
+    "decode_tok_s": "10.546",
+    "min_available_kib": 1190892,
+    "prefill_ms": 6909.432,
+    "decode_ms": 38973.572,
+    "verify_ms": 31312.1,
+    "commit_ms": 1493.9,
+    "layer_ms_per_draft": 2.595,
+    "head_ms_per_draft": 6.448,
+    "repair_ms": 189.4,
+    "mtp_prefill_ms": 123.0
+  },
+  {
+    "label": "m1-9",
+    "stopped": false,
+    "loads": {
+      "before": "6.63 4.46 3.15 1/519 502081",
+      "after": "7.18 5.16 3.52 1/518 502584"
+    },
+    "group": "M1",
+    "prompt": 9,
+    "prompt_tokens": 37,
+    "identical": "yes",
+    "output_tokens": 412,
+    "rounds": 32,
+    "accepted_drafts": 21,
+    "tokens_per_round": "1.656",
+    "plain_steps": 358,
+    "decode_tok_s": "9.764",
+    "min_available_kib": 1242056,
+    "prefill_ms": 6739.896,
+    "decode_ms": 42094.654,
+    "verify_ms": 4815.8,
+    "commit_ms": 223.3,
+    "layer_ms_per_draft": 2.462,
+    "head_ms_per_draft": 6.481,
+    "repair_ms": 19.2,
+    "mtp_prefill_ms": 121.3
+  },
+  {
+    "label": "p-0",
+    "stopped": false,
+    "loads": {
+      "before": "6.46 5.07 3.51 1/521 502653",
+      "after": "7.60 5.64 3.83 1/521 503158"
+    },
+    "group": "P",
+    "prompt": 0,
+    "prompt_tokens": 47,
+    "identical": "yes",
+    "output_tokens": 402,
+    "rounds": 0,
+    "accepted_drafts": 0,
+    "tokens_per_round": "0.000",
+    "plain_steps": 401,
+    "decode_tok_s": "9.984",
+    "min_available_kib": 1769788,
+    "prefill_ms": 6464.205,
+    "decode_ms": 40165.03,
+    "verify_ms": 0.0,
+    "commit_ms": 0.0
+  }
+]
