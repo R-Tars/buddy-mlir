@@ -364,16 +364,20 @@ void checkDisableAndRestart() {
   fillPrompt(prompt, {1, 2, 3}, context);
   spec.prefill(prompt);
   greedyDecode(spec, 32);
-  require(spec.stats().rounds == 32 && spec.stats().plain == 0,
+  require(spec.stats().rounds == 32 && spec.stats().plain == 0 &&
+              spec.stats().disableRound == 0,
           "verification ended before the 32-round window");
   greedyDecode(spec, 10);
   require(spec.stats().rounds == 32 && spec.stats().plain == 10 &&
-              spec.stats().accepted == 0,
+              spec.stats().accepted == 0 && spec.stats().disableRound == 32 &&
+              spec.stats().disableWindowTokens == 32,
           "wrong drafts should disable verification after exactly 32 rounds");
   spec.resetPosition();
   spec.prefill(prompt);
   greedyDecode(spec, 1);
-  require(spec.stats().rounds == 33 && spec.stats().plain == 10,
+  require(spec.stats().rounds == 33 && spec.stats().plain == 10 &&
+              spec.stats().disableRound == 0 &&
+              spec.stats().disableWindowTokens == 0,
           "verification did not restart for the next request");
   std::cout << "Disabled after 32 rounds and restarted for the next request\n";
 }

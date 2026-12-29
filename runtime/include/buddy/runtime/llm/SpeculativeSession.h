@@ -61,10 +61,12 @@ public:
         window_(window) {}
 
   struct Stats {
-    long rounds = 0;   ///< Verification calls.
-    long drafts = 0;   ///< Draft tokens checked.
-    long accepted = 0; ///< Draft tokens accepted.
-    long plain = 0;    ///< Ordinary decode steps.
+    long rounds = 0;       ///< Verification calls.
+    long drafts = 0;       ///< Draft tokens checked.
+    long accepted = 0;     ///< Draft tokens accepted.
+    long plain = 0;        ///< Ordinary decode steps.
+    long disableRound = 0; ///< Verification call that crossed the threshold.
+    int disableWindowTokens = 0; ///< Tokens in that acceptance window.
   };
 
   const Stats &stats() const { return stats_; }
@@ -136,6 +138,8 @@ private:
     active_ = true;
     recent_.clear();
     recentSum_ = 0;
+    stats_.disableRound = 0;
+    stats_.disableWindowTokens = 0;
   }
 
   void close() {
@@ -149,8 +153,11 @@ private:
     recentSum_ += rows;
     if (static_cast<int>(recent_.size()) < window_)
       return;
-    if (recentSum_ < minTokens_ * window_)
+    if (recentSum_ < minTokens_ * window_) {
       active_ = false;
+      stats_.disableRound = stats_.rounds;
+      stats_.disableWindowTokens = recentSum_;
+    }
     recentSum_ -= recent_.front();
     recent_.pop_front();
   }

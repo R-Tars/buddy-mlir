@@ -62,6 +62,8 @@ std::string reasoningEffort() {
 }
 
 #ifdef BUDDY_QWEN4_MOE_MTP
+constexpr int kMtpAcceptanceWindow = 64;
+
 std::vector<std::string> mtpManifestPaths(ModelManifest &manifest) {
   std::vector<std::string> paths(2);
   for (const auto &constant : manifest.constants) {
@@ -101,7 +103,7 @@ std::vector<std::string> mtpWeightPaths(std::vector<std::string> paths) {
 double mtpMinTokensPerRound() {
   const char *value = std::getenv("BUDDY_QWEN4_MIN_TOKENS_PER_ROUND");
   if (!value)
-    return 1.8;
+    return 1.6;
   char *end = nullptr;
   const double threshold = std::strtod(value, &end);
   if (end == value || *end || !std::isfinite(threshold) || threshold < 0)
@@ -183,10 +185,11 @@ void Qwen4MoeRunner::run(const RunConfig &cfgIn) {
       mtpDrafter = mtp.get();
       drafter = std::move(mtp);
     }
-    // Estimated K3 cost is 173 ms per round (158.0 + 15.3 for two
-    // drafts) and 96.9 ms per plain decode step.
-    generationSession =
-        &speculative.emplace(*session, *drafter, mtpMinTokensPerRound());
+    // K3 measured 176.1 ms per round and 97.6 ms per plain decode step,
+    // breaking even at about 1.80 tokens per round. The 1.6 threshold over
+    // 64 rounds keeps short low-acceptance stretches from disabling MTP.
+    generationSession = &speculative.emplace(
+        *session, *drafter, mtpMinTokensPerRound(), kMtpAcceptanceWindow);
 #else
     drafter = std::make_unique<ReplayDrafter>(session->vocabSize());
     // On K3 a verification round costs about 183 ms and a plain decode step
@@ -254,6 +257,12 @@ void Qwen4MoeRunner::run(const RunConfig &cfgIn) {
                  "tokens_per_round=%.3f plain=%ld decode_tok_s=%.3f\n",
                  stats.rounds, stats.drafts, stats.accepted, tokensPerRound,
                  stats.plain, decodeRate);
+#ifdef BUDDY_QWEN4_MOE_MTP
+    if (mtpDrafter && stats.disableRound)
+      std::fprintf(
+          stderr, "[Qwen4] MTP disabled round=%ld window=%d window_tokens=%d\n",
+          stats.disableRound, kMtpAcceptanceWindow, stats.disableWindowTokens);
+#endif
   }
 #endif
 }
