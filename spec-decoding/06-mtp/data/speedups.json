@@ -1,0 +1,67 @@
+{
+  "cases": [
+    {
+      "drafts": 1,
+      "vocab_prefix": 248320,
+      "round_ms": 170.7,
+      "tokens_per_round": 1.7933501683501682,
+      "speedup": 1.0180177581319938
+    },
+    {
+      "drafts": 2,
+      "vocab_prefix": 248320,
+      "round_ms": 183.4,
+      "tokens_per_round": 2.3449035812672174,
+      "speedup": 1.23893760646016
+    },
+    {
+      "drafts": 1,
+      "vocab_prefix": 131072,
+      "round_ms": 165.6478350515464,
+      "tokens_per_round": 1.7906683480453973,
+      "speedup": 1.0474979215490758
+    },
+    {
+      "drafts": 2,
+      "vocab_prefix": 131072,
+      "round_ms": 173.2956701030928,
+      "tokens_per_round": 2.333516182117389,
+      "speedup": 1.3048088155500863
+    },
+    {
+      "drafts": 1,
+      "vocab_prefix": 98304,
+      "round_ms": 164.2358762886598,
+      "tokens_per_round": 1.7394855042874642,
+      "speedup": 1.0263052700446655
+    },
+    {
+      "drafts": 2,
+      "vocab_prefix": 98304,
+      "round_ms": 170.4717525773196,
+      "tokens_per_round": 2.2225705329153604,
+      "speedup": 1.2633593623777406
+    },
+    {
+      "drafts": 1,
+      "vocab_prefix": 65536,
+      "round_ms": 162.8239175257732,
+      "tokens_per_round": 1.645809192738509,
+      "speedup": 0.9794562936438244
+    },
+    {
+      "drafts": 2,
+      "vocab_prefix": 65536,
+      "round_ms": 167.6478350515464,
+      "tokens_per_round": 2.021398002853067,
+      "speedup": 1.1683626359758081
+    }
+  ],
+  "best": {
+    "drafts": 2,
+    "vocab_prefix": 131072,
+    "round_ms": 173.2956701030928,
+    "tokens_per_round": 2.333516182117389,
+    "speedup": 1.3048088155500863
+  }
+}

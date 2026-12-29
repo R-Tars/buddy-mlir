@@ -1,0 +1,835 @@
+{
+  "output_tokens": 4267,
+  "matches": 4145,
+  "agreement": 0.97140848371221,
+  "prompts": [
+    {
+      "id": 0,
+      "class": "code",
+      "output_tokens": 402,
+      "matches": 398,
+      "mismatches": [
+        {
+          "output_index": 134,
+          "k3_id": 15011,
+          "predicted_id": 198,
+          "logit_gap": 0.3700904846191406
+        },
+        {
+          "output_index": 248,
+          "k3_id": 2234,
+          "predicted_id": 553,
+          "logit_gap": 0.5311393737792969
+        },
+        {
+          "output_index": 394,
+          "k3_id": 34105,
+          "predicted_id": 369,
+          "logit_gap": 0.9707260131835938
+        },
+        {
+          "output_index": 395,
+          "k3_id": 1141,
+          "predicted_id": 8390,
+          "logit_gap": 0.3762931823730469
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "class": "code",
+      "output_tokens": 400,
+      "matches": 395,
+      "mismatches": [
+        {
+          "output_index": 27,
+          "k3_id": 21670,
+          "predicted_id": 4435,
+          "logit_gap": 0.5799884796142578
+        },
+        {
+          "output_index": 58,
+          "k3_id": 47573,
+          "predicted_id": 889,
+          "logit_gap": 0.08462715148925781
+        },
+        {
+          "output_index": 85,
+          "k3_id": 417,
+          "predicted_id": 79118,
+          "logit_gap": 0.12375640869140625
+        },
+        {
+          "output_index": 164,
+          "k3_id": 17497,
+          "predicted_id": 54251,
+          "logit_gap": 0.25045013427734375
+        },
+        {
+          "output_index": 179,
+          "k3_id": 95762,
+          "predicted_id": 119412,
+          "logit_gap": 0.221771240234375
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "class": "code",
+      "output_tokens": 309,
+      "matches": 305,
+      "mismatches": [
+        {
+          "output_index": 4,
+          "k3_id": 18619,
+          "predicted_id": 198,
+          "logit_gap": 0.15116119384765625
+        },
+        {
+          "output_index": 24,
+          "k3_id": 727,
+          "predicted_id": 1005,
+          "logit_gap": 0.8704643249511719
+        },
+        {
+          "output_index": 61,
+          "k3_id": 5435,
+          "predicted_id": 369,
+          "logit_gap": 0.3197975158691406
+        },
+        {
+          "output_index": 205,
+          "k3_id": 5435,
+          "predicted_id": 682,
+          "logit_gap": 0.28217315673828125
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "class": "math",
+      "output_tokens": 352,
+      "matches": 348,
+      "mismatches": [
+        {
+          "output_index": 37,
+          "k3_id": 332,
+          "predicted_id": 12526,
+          "logit_gap": 0.2996978759765625
+        },
+        {
+          "output_index": 226,
+          "k3_id": 2604,
+          "predicted_id": 45247,
+          "logit_gap": 0.08990287780761719
+        },
+        {
+          "output_index": 284,
+          "k3_id": 12526,
+          "predicted_id": 314,
+          "logit_gap": 0.32172584533691406
+        },
+        {
+          "output_index": 344,
+          "k3_id": 189551,
+          "predicted_id": 21134,
+          "logit_gap": 0.13106918334960938
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "class": "math",
+      "output_tokens": 384,
+      "matches": 380,
+      "mismatches": [
+        {
+          "output_index": 123,
+          "k3_id": 96161,
+          "predicted_id": 3,
+          "logit_gap": 0.20106887817382812
+        },
+        {
+          "output_index": 206,
+          "k3_id": 4960,
+          "predicted_id": 1710,
+          "logit_gap": 0.5097541809082031
+        },
+        {
+          "output_index": 246,
+          "k3_id": 735,
+          "predicted_id": 9616,
+          "logit_gap": 0.05000495910644531
+        },
+        {
+          "output_index": 262,
+          "k3_id": 283,
+          "predicted_id": 3,
+          "logit_gap": 0.1958770751953125
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "class": "math",
+      "output_tokens": 397,
+      "matches": 395,
+      "mismatches": [
+        {
+          "output_index": 24,
+          "k3_id": 1596,
+          "predicted_id": 13682,
+          "logit_gap": 0.1312999725341797
+        },
+        {
+          "output_index": 347,
+          "k3_id": 1088,
+          "predicted_id": 220,
+          "logit_gap": 0.2379283905029297
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "class": "summary",
+      "output_tokens": 269,
+      "matches": 261,
+      "mismatches": [
+        {
+          "output_index": 2,
+          "k3_id": 29752,
+          "predicted_id": 332,
+          "logit_gap": 0.2625846862792969
+        },
+        {
+          "output_index": 48,
+          "k3_id": 28995,
+          "predicted_id": 26519,
+          "logit_gap": 0.5411090850830078
+        },
+        {
+          "output_index": 53,
+          "k3_id": 81787,
+          "predicted_id": 23195,
+          "logit_gap": 0.11956214904785156
+        },
+        {
+          "output_index": 105,
+          "k3_id": 884,
+          "predicted_id": 2070,
+          "logit_gap": 0.04561614990234375
+        },
+        {
+          "output_index": 122,
+          "k3_id": 2717,
+          "predicted_id": 357,
+          "logit_gap": 0.07609367370605469
+        },
+        {
+          "output_index": 173,
+          "k3_id": 48889,
+          "predicted_id": 958,
+          "logit_gap": 0.7514896392822266
+        },
+        {
+          "output_index": 187,
+          "k3_id": 760,
+          "predicted_id": 2504,
+          "logit_gap": 0.13066673278808594
+        },
+        {
+          "output_index": 223,
+          "k3_id": 321,
+          "predicted_id": 20100,
+          "logit_gap": 0.1727123260498047
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "class": "summary",
+      "output_tokens": 278,
+      "matches": 271,
+      "mismatches": [
+        {
+          "output_index": 52,
+          "k3_id": 97036,
+          "predicted_id": 97238,
+          "logit_gap": 0.7728748321533203
+        },
+        {
+          "output_index": 58,
+          "k3_id": 96051,
+          "predicted_id": 105163,
+          "logit_gap": 0.12893104553222656
+        },
+        {
+          "output_index": 60,
+          "k3_id": 95726,
+          "predicted_id": 100888,
+          "logit_gap": 0.14449691772460938
+        },
+        {
+          "output_index": 119,
+          "k3_id": 423,
+          "predicted_id": 96382,
+          "logit_gap": 0.04144859313964844
+        },
+        {
+          "output_index": 136,
+          "k3_id": 108945,
+          "predicted_id": 96139,
+          "logit_gap": 0.4042472839355469
+        },
+        {
+          "output_index": 163,
+          "k3_id": 139020,
+          "predicted_id": 109454,
+          "logit_gap": 0.6743717193603516
+        },
+        {
+          "output_index": 212,
+          "k3_id": 96402,
+          "predicted_id": 3709,
+          "logit_gap": 0.03787040710449219
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "class": "summary",
+      "output_tokens": 276,
+      "matches": 266,
+      "mismatches": [
+        {
+          "output_index": 78,
+          "k3_id": 15156,
+          "predicted_id": 2420,
+          "logit_gap": 0.1342754364013672
+        },
+        {
+          "output_index": 98,
+          "k3_id": 599,
+          "predicted_id": 8443,
+          "logit_gap": 0.44049072265625
+        },
+        {
+          "output_index": 102,
+          "k3_id": 3619,
+          "predicted_id": 18550,
+          "logit_gap": 2.816661834716797
+        },
+        {
+          "output_index": 105,
+          "k3_id": 1724,
+          "predicted_id": 38391,
+          "logit_gap": 0.1970233917236328
+        },
+        {
+          "output_index": 132,
+          "k3_id": 170286,
+          "predicted_id": 303,
+          "logit_gap": 0.3819103240966797
+        },
+        {
+          "output_index": 146,
+          "k3_id": 1040,
+          "predicted_id": 11,
+          "logit_gap": 0.1197662353515625
+        },
+        {
+          "output_index": 148,
+          "k3_id": 321,
+          "predicted_id": 6545,
+          "logit_gap": 0.2957305908203125
+        },
+        {
+          "output_index": 170,
+          "k3_id": 682,
+          "predicted_id": 369,
+          "logit_gap": 0.11629676818847656
+        },
+        {
+          "output_index": 220,
+          "k3_id": 1049,
+          "predicted_id": 271,
+          "logit_gap": 0.030971527099609375
+        },
+        {
+          "output_index": 224,
+          "k3_id": 24990,
+          "predicted_id": 5316,
+          "logit_gap": 0.22125816345214844
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "class": "chat",
+      "output_tokens": 412,
+      "matches": 395,
+      "mismatches": [
+        {
+          "output_index": 22,
+          "k3_id": 332,
+          "predicted_id": 95990,
+          "logit_gap": 0.7354278564453125
+        },
+        {
+          "output_index": 26,
+          "k3_id": 19,
+          "predicted_id": 145466,
+          "logit_gap": 0.08585166931152344
+        },
+        {
+          "output_index": 51,
+          "k3_id": 98897,
+          "predicted_id": 105232,
+          "logit_gap": 0.5836429595947266
+        },
+        {
+          "output_index": 79,
+          "k3_id": 103716,
+          "predicted_id": 118868,
+          "logit_gap": 0.9659404754638672
+        },
+        {
+          "output_index": 109,
+          "k3_id": 131139,
+          "predicted_id": 95847,
+          "logit_gap": 0.08774566650390625
+        },
+        {
+          "output_index": 112,
+          "k3_id": 105116,
+          "predicted_id": 14,
+          "logit_gap": 0.12831878662109375
+        },
+        {
+          "output_index": 147,
+          "k3_id": 14894,
+          "predicted_id": 22031,
+          "logit_gap": 0.010656356811523438
+        },
+        {
+          "output_index": 196,
+          "k3_id": 19,
+          "predicted_id": 18,
+          "logit_gap": 0.1328105926513672
+        },
+        {
+          "output_index": 232,
+          "k3_id": 96032,
+          "predicted_id": 103716,
+          "logit_gap": 0.03303718566894531
+        },
+        {
+          "output_index": 238,
+          "k3_id": 9616,
+          "predicted_id": 735,
+          "logit_gap": 0.1533069610595703
+        },
+        {
+          "output_index": 281,
+          "k3_id": 111413,
+          "predicted_id": 103716,
+          "logit_gap": 0.23446083068847656
+        },
+        {
+          "output_index": 292,
+          "k3_id": 15,
+          "predicted_id": 20,
+          "logit_gap": 0.026540756225585938
+        },
+        {
+          "output_index": 317,
+          "k3_id": 98286,
+          "predicted_id": 99966,
+          "logit_gap": 0.4591789245605469
+        },
+        {
+          "output_index": 322,
+          "k3_id": 96831,
+          "predicted_id": 12,
+          "logit_gap": 0.26326942443847656
+        },
+        {
+          "output_index": 377,
+          "k3_id": 98266,
+          "predicted_id": 122273,
+          "logit_gap": 1.7866592407226562
+        },
+        {
+          "output_index": 410,
+          "k3_id": 1,
+          "predicted_id": 109193,
+          "logit_gap": 0.26738739013671875
+        },
+        {
+          "output_index": 411,
+          "k3_id": 121587,
+          "predicted_id": 109193,
+          "logit_gap": 0.47269439697265625
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "class": "chat",
+      "output_tokens": 380,
+      "matches": 359,
+      "mismatches": [
+        {
+          "output_index": 8,
+          "k3_id": 16706,
+          "predicted_id": 5141,
+          "logit_gap": 0.08404541015625
+        },
+        {
+          "output_index": 36,
+          "k3_id": 13,
+          "predicted_id": 198,
+          "logit_gap": 0.1810760498046875
+        },
+        {
+          "output_index": 56,
+          "k3_id": 3428,
+          "predicted_id": 1189,
+          "logit_gap": 0.4176483154296875
+        },
+        {
+          "output_index": 79,
+          "k3_id": 303,
+          "predicted_id": 11,
+          "logit_gap": 0.3515949249267578
+        },
+        {
+          "output_index": 100,
+          "k3_id": 9380,
+          "predicted_id": 41496,
+          "logit_gap": 0.7738437652587891
+        },
+        {
+          "output_index": 108,
+          "k3_id": 11944,
+          "predicted_id": 1438,
+          "logit_gap": 1.2501888275146484
+        },
+        {
+          "output_index": 150,
+          "k3_id": 6570,
+          "predicted_id": 10281,
+          "logit_gap": 0.7986354827880859
+        },
+        {
+          "output_index": 166,
+          "k3_id": 28488,
+          "predicted_id": 27467,
+          "logit_gap": 0.1931476593017578
+        },
+        {
+          "output_index": 173,
+          "k3_id": 314,
+          "predicted_id": 1892,
+          "logit_gap": 0.2962646484375
+        },
+        {
+          "output_index": 180,
+          "k3_id": 264,
+          "predicted_id": 2599,
+          "logit_gap": 0.7356853485107422
+        },
+        {
+          "output_index": 193,
+          "k3_id": 9266,
+          "predicted_id": 43009,
+          "logit_gap": 0.49167823791503906
+        },
+        {
+          "output_index": 237,
+          "k3_id": 220,
+          "predicted_id": 264,
+          "logit_gap": 2.548696517944336
+        },
+        {
+          "output_index": 271,
+          "k3_id": 15029,
+          "predicted_id": 4082,
+          "logit_gap": 1.7318649291992188
+        },
+        {
+          "output_index": 278,
+          "k3_id": 1599,
+          "predicted_id": 46896,
+          "logit_gap": 1.4666404724121094
+        },
+        {
+          "output_index": 302,
+          "k3_id": 2599,
+          "predicted_id": 424,
+          "logit_gap": 0.5558052062988281
+        },
+        {
+          "output_index": 312,
+          "k3_id": 561,
+          "predicted_id": 11253,
+          "logit_gap": 0.14612960815429688
+        },
+        {
+          "output_index": 347,
+          "k3_id": 12878,
+          "predicted_id": 8727,
+          "logit_gap": 0.7228908538818359
+        },
+        {
+          "output_index": 356,
+          "k3_id": 10386,
+          "predicted_id": 60445,
+          "logit_gap": 0.45694732666015625
+        },
+        {
+          "output_index": 363,
+          "k3_id": 1048,
+          "predicted_id": 1423,
+          "logit_gap": 0.6460742950439453
+        },
+        {
+          "output_index": 369,
+          "k3_id": 45346,
+          "predicted_id": 2972,
+          "logit_gap": 0.1881389617919922
+        },
+        {
+          "output_index": 375,
+          "k3_id": 6507,
+          "predicted_id": 2915,
+          "logit_gap": 0.3613414764404297
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "class": "chat",
+      "output_tokens": 408,
+      "matches": 372,
+      "mismatches": [
+        {
+          "output_index": 16,
+          "k3_id": 97992,
+          "predicted_id": 118675,
+          "logit_gap": 2.03924560546875
+        },
+        {
+          "output_index": 19,
+          "k3_id": 95917,
+          "predicted_id": 103750,
+          "logit_gap": 0.3659954071044922
+        },
+        {
+          "output_index": 23,
+          "k3_id": 129672,
+          "predicted_id": 104535,
+          "logit_gap": 0.04133415222167969
+        },
+        {
+          "output_index": 25,
+          "k3_id": 109019,
+          "predicted_id": 131327,
+          "logit_gap": 0.626434326171875
+        },
+        {
+          "output_index": 28,
+          "k3_id": 97732,
+          "predicted_id": 96110,
+          "logit_gap": 0.08834648132324219
+        },
+        {
+          "output_index": 71,
+          "k3_id": 136943,
+          "predicted_id": 136446,
+          "logit_gap": 0.32753562927246094
+        },
+        {
+          "output_index": 72,
+          "k3_id": 142653,
+          "predicted_id": 130984,
+          "logit_gap": 0.9446296691894531
+        },
+        {
+          "output_index": 83,
+          "k3_id": 109311,
+          "predicted_id": 99201,
+          "logit_gap": 0.09836769104003906
+        },
+        {
+          "output_index": 85,
+          "k3_id": 95933,
+          "predicted_id": 96125,
+          "logit_gap": 0.5188941955566406
+        },
+        {
+          "output_index": 90,
+          "k3_id": 96878,
+          "predicted_id": 111935,
+          "logit_gap": 0.09642982482910156
+        },
+        {
+          "output_index": 112,
+          "k3_id": 120511,
+          "predicted_id": 98660,
+          "logit_gap": 0.08657264709472656
+        },
+        {
+          "output_index": 124,
+          "k3_id": 97294,
+          "predicted_id": 97014,
+          "logit_gap": 0.5368843078613281
+        },
+        {
+          "output_index": 126,
+          "k3_id": 99574,
+          "predicted_id": 96019,
+          "logit_gap": 0.08276748657226562
+        },
+        {
+          "output_index": 129,
+          "k3_id": 97319,
+          "predicted_id": 124394,
+          "logit_gap": 0.1464080810546875
+        },
+        {
+          "output_index": 131,
+          "k3_id": 127635,
+          "predicted_id": 97995,
+          "logit_gap": 0.1429424285888672
+        },
+        {
+          "output_index": 138,
+          "k3_id": 99957,
+          "predicted_id": 96716,
+          "logit_gap": 0.014459609985351562
+        },
+        {
+          "output_index": 157,
+          "k3_id": 1,
+          "predicted_id": 1710,
+          "logit_gap": 0.48715782165527344
+        },
+        {
+          "output_index": 165,
+          "k3_id": 121382,
+          "predicted_id": 99492,
+          "logit_gap": 0.23310279846191406
+        },
+        {
+          "output_index": 201,
+          "k3_id": 120361,
+          "predicted_id": 96342,
+          "logit_gap": 1.6274642944335938
+        },
+        {
+          "output_index": 209,
+          "k3_id": 114133,
+          "predicted_id": 96220,
+          "logit_gap": 0.08825111389160156
+        },
+        {
+          "output_index": 227,
+          "k3_id": 96094,
+          "predicted_id": 104910,
+          "logit_gap": 0.33200836181640625
+        },
+        {
+          "output_index": 248,
+          "k3_id": 104980,
+          "predicted_id": 96488,
+          "logit_gap": 0.9020328521728516
+        },
+        {
+          "output_index": 255,
+          "k3_id": 99135,
+          "predicted_id": 124928,
+          "logit_gap": 0.22388076782226562
+        },
+        {
+          "output_index": 261,
+          "k3_id": 109914,
+          "predicted_id": 96487,
+          "logit_gap": 0.101593017578125
+        },
+        {
+          "output_index": 263,
+          "k3_id": 102696,
+          "predicted_id": 96496,
+          "logit_gap": 0.44777488708496094
+        },
+        {
+          "output_index": 268,
+          "k3_id": 95793,
+          "predicted_id": 141897,
+          "logit_gap": 0.46742820739746094
+        },
+        {
+          "output_index": 290,
+          "k3_id": 118775,
+          "predicted_id": 5205,
+          "logit_gap": 0.14424705505371094
+        },
+        {
+          "output_index": 304,
+          "k3_id": 104726,
+          "predicted_id": 95982,
+          "logit_gap": 0.5837688446044922
+        },
+        {
+          "output_index": 311,
+          "k3_id": 3709,
+          "predicted_id": 1710,
+          "logit_gap": 0.3886909484863281
+        },
+        {
+          "output_index": 330,
+          "k3_id": 110682,
+          "predicted_id": 96147,
+          "logit_gap": 0.1706066131591797
+        },
+        {
+          "output_index": 362,
+          "k3_id": 114808,
+          "predicted_id": 112601,
+          "logit_gap": 0.28680992126464844
+        },
+        {
+          "output_index": 367,
+          "k3_id": 113451,
+          "predicted_id": 97018,
+          "logit_gap": 0.0041179656982421875
+        },
+        {
+          "output_index": 368,
+          "k3_id": 97154,
+          "predicted_id": 97646,
+          "logit_gap": 0.2487945556640625
+        },
+        {
+          "output_index": 380,
+          "k3_id": 108621,
+          "predicted_id": 96125,
+          "logit_gap": 0.3334064483642578
+        },
+        {
+          "output_index": 396,
+          "k3_id": 135788,
+          "predicted_id": 111681,
+          "logit_gap": 0.3196449279785156
+        },
+        {
+          "output_index": 402,
+          "k3_id": 101666,
+          "predicted_id": 108758,
+          "logit_gap": 0.26207542419433594
+        }
+      ]
+    }
+  ]
+}

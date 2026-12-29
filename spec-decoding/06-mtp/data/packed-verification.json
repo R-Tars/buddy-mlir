@@ -1,0 +1,94 @@
+[
+  {
+    "weight": "layer 0 bf16 router",
+    "matching_bytes": 1048576
+  },
+  {
+    "weight": "layer 0 expert 0 gate/up",
+    "matching_bytes": 1179648
+  },
+  {
+    "weight": "layer 0 expert 0 down",
+    "matching_bytes": 589824
+  },
+  {
+    "weight": "layer 0 expert 255 gate/up",
+    "matching_bytes": 1179648
+  },
+  {
+    "weight": "layer 0 expert 255 down",
+    "matching_bytes": 589824
+  },
+  {
+    "weight": "layer 0 expert 256 gate/up",
+    "matching_bytes": 1179648
+  },
+  {
+    "weight": "layer 0 expert 256 down",
+    "matching_bytes": 589824
+  },
+  {
+    "weight": "layer 20 bf16 router",
+    "matching_bytes": 1048576
+  },
+  {
+    "weight": "layer 20 expert 0 gate/up",
+    "matching_bytes": 1179648
+  },
+  {
+    "weight": "layer 20 expert 0 down",
+    "matching_bytes": 589824
+  },
+  {
+    "weight": "layer 20 expert 255 gate/up",
+    "matching_bytes": 1179648
+  },
+  {
+    "weight": "layer 20 expert 255 down",
+    "matching_bytes": 589824
+  },
+  {
+    "weight": "layer 20 expert 256 gate/up",
+    "matching_bytes": 1179648
+  },
+  {
+    "weight": "layer 20 expert 256 down",
+    "matching_bytes": 589824
+  },
+  {
+    "weight": "layer 39 bf16 router",
+    "matching_bytes": 1048576
+  },
+  {
+    "weight": "layer 39 expert 0 gate/up",
+    "matching_bytes": 1179648
+  },
+  {
+    "weight": "layer 39 expert 0 down",
+    "matching_bytes": 589824
+  },
+  {
+    "weight": "layer 39 expert 255 gate/up",
+    "matching_bytes": 1179648
+  },
+  {
+    "weight": "layer 39 expert 255 down",
+    "matching_bytes": 589824
+  },
+  {
+    "weight": "layer 39 expert 256 gate/up",
+    "matching_bytes": 1179648
+  },
+  {
+    "weight": "layer 39 expert 256 down",
+    "matching_bytes": 589824
+  },
+  {
+    "weight": "LM head rows 0 through 127",
+    "matching_bytes": 147456
+  },
+  {
+    "weight": "LM head rows 248192 through 248319",
+    "matching_bytes": 147456
+  }
+]

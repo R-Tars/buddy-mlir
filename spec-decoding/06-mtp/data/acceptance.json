@@ -1,0 +1,2102 @@
+[
+  {
+    "streams": "original",
+    "mtp_weights": "original",
+    "head_weights": "original",
+    "vocab_prefix": 248320,
+    "overall": {
+      "first_draft_hits": 3443,
+      "first_draft_trials": 4255,
+      "first_draft_rate": 0.809165687426557,
+      "1": {
+        "tokens": 4261,
+        "rounds": 2390,
+        "tokens_per_round": 1.7828451882845189
+      },
+      "2": {
+        "tokens": 4252,
+        "rounds": 1811,
+        "tokens_per_round": 2.3478741027056875
+      },
+      "3": {
+        "tokens": 4250,
+        "rounds": 1563,
+        "tokens_per_round": 2.7191298784388995
+      }
+    },
+    "categories": {
+      "chat": {
+        "first_draft_hits": 740,
+        "first_draft_trials": 1197,
+        "first_draft_rate": 0.6182121971595655,
+        "1": {
+          "tokens": 1197,
+          "rounds": 748,
+          "tokens_per_round": 1.6002673796791445
+        },
+        "2": {
+          "tokens": 1197,
+          "rounds": 636,
+          "tokens_per_round": 1.8820754716981132
+        },
+        "3": {
+          "tokens": 1193,
+          "rounds": 591,
+          "tokens_per_round": 2.018612521150592
+        }
+      },
+      "code": {
+        "first_draft_hits": 1018,
+        "first_draft_trials": 1108,
+        "first_draft_rate": 0.9187725631768953,
+        "1": {
+          "tokens": 1110,
+          "rounds": 582,
+          "tokens_per_round": 1.907216494845361
+        },
+        "2": {
+          "tokens": 1109,
+          "rounds": 409,
+          "tokens_per_round": 2.7114914425427874
+        },
+        "3": {
+          "tokens": 1107,
+          "rounds": 335,
+          "tokens_per_round": 3.3044776119402983
+        }
+      },
+      "math": {
+        "first_draft_hits": 1064,
+        "first_draft_trials": 1130,
+        "first_draft_rate": 0.9415929203539823,
+        "1": {
+          "tokens": 1132,
+          "rounds": 588,
+          "tokens_per_round": 1.9251700680272108
+        },
+        "2": {
+          "tokens": 1127,
+          "rounds": 400,
+          "tokens_per_round": 2.8175
+        },
+        "3": {
+          "tokens": 1131,
+          "rounds": 318,
+          "tokens_per_round": 3.556603773584906
+        }
+      },
+      "summary": {
+        "first_draft_hits": 621,
+        "first_draft_trials": 820,
+        "first_draft_rate": 0.7573170731707317,
+        "1": {
+          "tokens": 822,
+          "rounds": 472,
+          "tokens_per_round": 1.7415254237288136
+        },
+        "2": {
+          "tokens": 819,
+          "rounds": 366,
+          "tokens_per_round": 2.237704918032787
+        },
+        "3": {
+          "tokens": 819,
+          "rounds": 319,
+          "tokens_per_round": 2.5673981191222572
+        }
+      }
+    },
+    "prompts": [
+      {
+        "id": 0,
+        "class": "code",
+        "first_draft_hits": 374,
+        "first_draft_trials": 401,
+        "round_counts": {
+          "1": {
+            "tokens": 402,
+            "rounds": 208
+          },
+          "2": {
+            "tokens": 401,
+            "rounds": 145
+          },
+          "3": {
+            "tokens": 402,
+            "rounds": 121
+          }
+        }
+      },
+      {
+        "id": 1,
+        "class": "code",
+        "first_draft_hits": 365,
+        "first_draft_trials": 399,
+        "round_counts": {
+          "1": {
+            "tokens": 399,
+            "rounds": 211
+          },
+          "2": {
+            "tokens": 400,
+            "rounds": 150
+          },
+          "3": {
+            "tokens": 397,
+            "rounds": 121
+          }
+        }
+      },
+      {
+        "id": 2,
+        "class": "code",
+        "first_draft_hits": 279,
+        "first_draft_trials": 308,
+        "round_counts": {
+          "1": {
+            "tokens": 309,
+            "rounds": 163
+          },
+          "2": {
+            "tokens": 308,
+            "rounds": 114
+          },
+          "3": {
+            "tokens": 308,
+            "rounds": 93
+          }
+        }
+      },
+      {
+        "id": 3,
+        "class": "math",
+        "first_draft_hits": 337,
+        "first_draft_trials": 351,
+        "round_counts": {
+          "1": {
+            "tokens": 351,
+            "rounds": 180
+          },
+          "2": {
+            "tokens": 350,
+            "rounds": 122
+          },
+          "3": {
+            "tokens": 352,
+            "rounds": 95
+          }
+        }
+      },
+      {
+        "id": 4,
+        "class": "math",
+        "first_draft_hits": 363,
+        "first_draft_trials": 383,
+        "round_counts": {
+          "1": {
+            "tokens": 384,
+            "rounds": 200
+          },
+          "2": {
+            "tokens": 382,
+            "rounds": 136
+          },
+          "3": {
+            "tokens": 382,
+            "rounds": 106
+          }
+        }
+      },
+      {
+        "id": 5,
+        "class": "math",
+        "first_draft_hits": 364,
+        "first_draft_trials": 396,
+        "round_counts": {
+          "1": {
+            "tokens": 397,
+            "rounds": 208
+          },
+          "2": {
+            "tokens": 395,
+            "rounds": 142
+          },
+          "3": {
+            "tokens": 397,
+            "rounds": 117
+          }
+        }
+      },
+      {
+        "id": 6,
+        "class": "summary",
+        "first_draft_hits": 195,
+        "first_draft_trials": 268,
+        "round_counts": {
+          "1": {
+            "tokens": 268,
+            "rounds": 160
+          },
+          "2": {
+            "tokens": 267,
+            "rounds": 122
+          },
+          "3": {
+            "tokens": 266,
+            "rounds": 113
+          }
+        }
+      },
+      {
+        "id": 7,
+        "class": "summary",
+        "first_draft_hits": 222,
+        "first_draft_trials": 277,
+        "round_counts": {
+          "1": {
+            "tokens": 278,
+            "rounds": 155
+          },
+          "2": {
+            "tokens": 277,
+            "rounds": 120
+          },
+          "3": {
+            "tokens": 278,
+            "rounds": 99
+          }
+        }
+      },
+      {
+        "id": 8,
+        "class": "summary",
+        "first_draft_hits": 204,
+        "first_draft_trials": 275,
+        "round_counts": {
+          "1": {
+            "tokens": 276,
+            "rounds": 157
+          },
+          "2": {
+            "tokens": 275,
+            "rounds": 124
+          },
+          "3": {
+            "tokens": 275,
+            "rounds": 107
+          }
+        }
+      },
+      {
+        "id": 9,
+        "class": "chat",
+        "first_draft_hits": 285,
+        "first_draft_trials": 411,
+        "round_counts": {
+          "1": {
+            "tokens": 411,
+            "rounds": 243
+          },
+          "2": {
+            "tokens": 411,
+            "rounds": 200
+          },
+          "3": {
+            "tokens": 409,
+            "rounds": 180
+          }
+        }
+      },
+      {
+        "id": 10,
+        "class": "chat",
+        "first_draft_hits": 269,
+        "first_draft_trials": 379,
+        "round_counts": {
+          "1": {
+            "tokens": 379,
+            "rounds": 223
+          },
+          "2": {
+            "tokens": 378,
+            "rounds": 183
+          },
+          "3": {
+            "tokens": 379,
+            "rounds": 168
+          }
+        }
+      },
+      {
+        "id": 11,
+        "class": "chat",
+        "first_draft_hits": 186,
+        "first_draft_trials": 407,
+        "round_counts": {
+          "1": {
+            "tokens": 407,
+            "rounds": 282
+          },
+          "2": {
+            "tokens": 408,
+            "rounds": 253
+          },
+          "3": {
+            "tokens": 405,
+            "rounds": 243
+          }
+        }
+      }
+    ]
+  },
+  {
+    "streams": "int4",
+    "mtp_weights": "original",
+    "head_weights": "int4",
+    "vocab_prefix": 248320,
+    "overall": {
+      "first_draft_hits": 3489,
+      "first_draft_trials": 4255,
+      "first_draft_rate": 0.8199764982373678,
+      "1": {
+        "tokens": 4261,
+        "rounds": 2360,
+        "tokens_per_round": 1.8055084745762713
+      },
+      "2": {
+        "tokens": 4254,
+        "rounds": 1804,
+        "tokens_per_round": 2.358093126385809
+      },
+      "3": {
+        "tokens": 4249,
+        "rounds": 1551,
+        "tokens_per_round": 2.739522888459059
+      }
+    },
+    "categories": {
+      "chat": {
+        "first_draft_hits": 769,
+        "first_draft_trials": 1197,
+        "first_draft_rate": 0.6424394319131161,
+        "1": {
+          "tokens": 1197,
+          "rounds": 736,
+          "tokens_per_round": 1.6263586956521738
+        },
+        "2": {
+          "tokens": 1198,
+          "rounds": 628,
+          "tokens_per_round": 1.9076433121019107
+        },
+        "3": {
+          "tokens": 1193,
+          "rounds": 580,
+          "tokens_per_round": 2.056896551724138
+        }
+      },
+      "code": {
+        "first_draft_hits": 1013,
+        "first_draft_trials": 1108,
+        "first_draft_rate": 0.9142599277978339,
+        "1": {
+          "tokens": 1110,
+          "rounds": 579,
+          "tokens_per_round": 1.9170984455958548
+        },
+        "2": {
+          "tokens": 1109,
+          "rounds": 411,
+          "tokens_per_round": 2.6982968369829683
+        },
+        "3": {
+          "tokens": 1107,
+          "rounds": 344,
+          "tokens_per_round": 3.2180232558139537
+        }
+      },
+      "math": {
+        "first_draft_hits": 1065,
+        "first_draft_trials": 1130,
+        "first_draft_rate": 0.9424778761061947,
+        "1": {
+          "tokens": 1132,
+          "rounds": 583,
+          "tokens_per_round": 1.9416809605488852
+        },
+        "2": {
+          "tokens": 1127,
+          "rounds": 402,
+          "tokens_per_round": 2.8034825870646767
+        },
+        "3": {
+          "tokens": 1130,
+          "rounds": 315,
+          "tokens_per_round": 3.5873015873015874
+        }
+      },
+      "summary": {
+        "first_draft_hits": 642,
+        "first_draft_trials": 820,
+        "first_draft_rate": 0.7829268292682927,
+        "1": {
+          "tokens": 822,
+          "rounds": 462,
+          "tokens_per_round": 1.7792207792207793
+        },
+        "2": {
+          "tokens": 820,
+          "rounds": 363,
+          "tokens_per_round": 2.2589531680440773
+        },
+        "3": {
+          "tokens": 819,
+          "rounds": 312,
+          "tokens_per_round": 2.625
+        }
+      }
+    },
+    "prompts": [
+      {
+        "id": 0,
+        "class": "code",
+        "first_draft_hits": 374,
+        "first_draft_trials": 401,
+        "round_counts": {
+          "1": {
+            "tokens": 402,
+            "rounds": 208
+          },
+          "2": {
+            "tokens": 401,
+            "rounds": 145
+          },
+          "3": {
+            "tokens": 402,
+            "rounds": 122
+          }
+        }
+      },
+      {
+        "id": 1,
+        "class": "code",
+        "first_draft_hits": 361,
+        "first_draft_trials": 399,
+        "round_counts": {
+          "1": {
+            "tokens": 399,
+            "rounds": 209
+          },
+          "2": {
+            "tokens": 400,
+            "rounds": 152
+          },
+          "3": {
+            "tokens": 397,
+            "rounds": 129
+          }
+        }
+      },
+      {
+        "id": 2,
+        "class": "code",
+        "first_draft_hits": 278,
+        "first_draft_trials": 308,
+        "round_counts": {
+          "1": {
+            "tokens": 309,
+            "rounds": 162
+          },
+          "2": {
+            "tokens": 308,
+            "rounds": 114
+          },
+          "3": {
+            "tokens": 308,
+            "rounds": 93
+          }
+        }
+      },
+      {
+        "id": 3,
+        "class": "math",
+        "first_draft_hits": 336,
+        "first_draft_trials": 351,
+        "round_counts": {
+          "1": {
+            "tokens": 351,
+            "rounds": 179
+          },
+          "2": {
+            "tokens": 350,
+            "rounds": 125
+          },
+          "3": {
+            "tokens": 351,
+            "rounds": 96
+          }
+        }
+      },
+      {
+        "id": 4,
+        "class": "math",
+        "first_draft_hits": 364,
+        "first_draft_trials": 383,
+        "round_counts": {
+          "1": {
+            "tokens": 384,
+            "rounds": 198
+          },
+          "2": {
+            "tokens": 382,
+            "rounds": 137
+          },
+          "3": {
+            "tokens": 382,
+            "rounds": 105
+          }
+        }
+      },
+      {
+        "id": 5,
+        "class": "math",
+        "first_draft_hits": 365,
+        "first_draft_trials": 396,
+        "round_counts": {
+          "1": {
+            "tokens": 397,
+            "rounds": 206
+          },
+          "2": {
+            "tokens": 395,
+            "rounds": 140
+          },
+          "3": {
+            "tokens": 397,
+            "rounds": 114
+          }
+        }
+      },
+      {
+        "id": 6,
+        "class": "summary",
+        "first_draft_hits": 202,
+        "first_draft_trials": 268,
+        "round_counts": {
+          "1": {
+            "tokens": 268,
+            "rounds": 151
+          },
+          "2": {
+            "tokens": 268,
+            "rounds": 120
+          },
+          "3": {
+            "tokens": 266,
+            "rounds": 109
+          }
+        }
+      },
+      {
+        "id": 7,
+        "class": "summary",
+        "first_draft_hits": 230,
+        "first_draft_trials": 277,
+        "round_counts": {
+          "1": {
+            "tokens": 278,
+            "rounds": 154
+          },
+          "2": {
+            "tokens": 277,
+            "rounds": 119
+          },
+          "3": {
+            "tokens": 278,
+            "rounds": 96
+          }
+        }
+      },
+      {
+        "id": 8,
+        "class": "summary",
+        "first_draft_hits": 210,
+        "first_draft_trials": 275,
+        "round_counts": {
+          "1": {
+            "tokens": 276,
+            "rounds": 157
+          },
+          "2": {
+            "tokens": 275,
+            "rounds": 124
+          },
+          "3": {
+            "tokens": 275,
+            "rounds": 107
+          }
+        }
+      },
+      {
+        "id": 9,
+        "class": "chat",
+        "first_draft_hits": 287,
+        "first_draft_trials": 411,
+        "round_counts": {
+          "1": {
+            "tokens": 411,
+            "rounds": 244
+          },
+          "2": {
+            "tokens": 410,
+            "rounds": 201
+          },
+          "3": {
+            "tokens": 411,
+            "rounds": 180
+          }
+        }
+      },
+      {
+        "id": 10,
+        "class": "chat",
+        "first_draft_hits": 282,
+        "first_draft_trials": 379,
+        "round_counts": {
+          "1": {
+            "tokens": 379,
+            "rounds": 218
+          },
+          "2": {
+            "tokens": 380,
+            "rounds": 179
+          },
+          "3": {
+            "tokens": 377,
+            "rounds": 165
+          }
+        }
+      },
+      {
+        "id": 11,
+        "class": "chat",
+        "first_draft_hits": 200,
+        "first_draft_trials": 407,
+        "round_counts": {
+          "1": {
+            "tokens": 407,
+            "rounds": 274
+          },
+          "2": {
+            "tokens": 408,
+            "rounds": 248
+          },
+          "3": {
+            "tokens": 405,
+            "rounds": 235
+          }
+        }
+      }
+    ]
+  },
+  {
+    "streams": "int4",
+    "mtp_weights": "int4",
+    "head_weights": "int4",
+    "vocab_prefix": 248320,
+    "overall": {
+      "first_draft_hits": 3471,
+      "first_draft_trials": 4255,
+      "first_draft_rate": 0.8157461809635723,
+      "1": {
+        "tokens": 4261,
+        "rounds": 2376,
+        "tokens_per_round": 1.7933501683501682
+      },
+      "2": {
+        "tokens": 4256,
+        "rounds": 1815,
+        "tokens_per_round": 2.3449035812672174
+      },
+      "3": {
+        "tokens": 4248,
+        "rounds": 1568,
+        "tokens_per_round": 2.7091836734693877
+      }
+    },
+    "categories": {
+      "chat": {
+        "first_draft_hits": 758,
+        "first_draft_trials": 1197,
+        "first_draft_rate": 0.633249791144528,
+        "1": {
+          "tokens": 1197,
+          "rounds": 741,
+          "tokens_per_round": 1.6153846153846154
+        },
+        "2": {
+          "tokens": 1199,
+          "rounds": 637,
+          "tokens_per_round": 1.8822605965463108
+        },
+        "3": {
+          "tokens": 1193,
+          "rounds": 589,
+          "tokens_per_round": 2.025466893039049
+        }
+      },
+      "code": {
+        "first_draft_hits": 1012,
+        "first_draft_trials": 1108,
+        "first_draft_rate": 0.9133574007220217,
+        "1": {
+          "tokens": 1110,
+          "rounds": 580,
+          "tokens_per_round": 1.9137931034482758
+        },
+        "2": {
+          "tokens": 1109,
+          "rounds": 417,
+          "tokens_per_round": 2.65947242206235
+        },
+        "3": {
+          "tokens": 1108,
+          "rounds": 341,
+          "tokens_per_round": 3.2492668621700878
+        }
+      },
+      "math": {
+        "first_draft_hits": 1067,
+        "first_draft_trials": 1130,
+        "first_draft_rate": 0.9442477876106194,
+        "1": {
+          "tokens": 1132,
+          "rounds": 585,
+          "tokens_per_round": 1.935042735042735
+        },
+        "2": {
+          "tokens": 1128,
+          "rounds": 401,
+          "tokens_per_round": 2.8129675810473818
+        },
+        "3": {
+          "tokens": 1128,
+          "rounds": 317,
+          "tokens_per_round": 3.558359621451104
+        }
+      },
+      "summary": {
+        "first_draft_hits": 634,
+        "first_draft_trials": 820,
+        "first_draft_rate": 0.7731707317073171,
+        "1": {
+          "tokens": 822,
+          "rounds": 470,
+          "tokens_per_round": 1.748936170212766
+        },
+        "2": {
+          "tokens": 820,
+          "rounds": 360,
+          "tokens_per_round": 2.2777777777777777
+        },
+        "3": {
+          "tokens": 819,
+          "rounds": 321,
+          "tokens_per_round": 2.5514018691588785
+        }
+      }
+    },
+    "prompts": [
+      {
+        "id": 0,
+        "class": "code",
+        "first_draft_hits": 373,
+        "first_draft_trials": 401,
+        "round_counts": {
+          "1": {
+            "tokens": 402,
+            "rounds": 208
+          },
+          "2": {
+            "tokens": 401,
+            "rounds": 146
+          },
+          "3": {
+            "tokens": 402,
+            "rounds": 122
+          }
+        }
+      },
+      {
+        "id": 1,
+        "class": "code",
+        "first_draft_hits": 362,
+        "first_draft_trials": 399,
+        "round_counts": {
+          "1": {
+            "tokens": 399,
+            "rounds": 209
+          },
+          "2": {
+            "tokens": 400,
+            "rounds": 156
+          },
+          "3": {
+            "tokens": 397,
+            "rounds": 125
+          }
+        }
+      },
+      {
+        "id": 2,
+        "class": "code",
+        "first_draft_hits": 277,
+        "first_draft_trials": 308,
+        "round_counts": {
+          "1": {
+            "tokens": 309,
+            "rounds": 163
+          },
+          "2": {
+            "tokens": 308,
+            "rounds": 115
+          },
+          "3": {
+            "tokens": 309,
+            "rounds": 94
+          }
+        }
+      },
+      {
+        "id": 3,
+        "class": "math",
+        "first_draft_hits": 337,
+        "first_draft_trials": 351,
+        "round_counts": {
+          "1": {
+            "tokens": 351,
+            "rounds": 179
+          },
+          "2": {
+            "tokens": 350,
+            "rounds": 123
+          },
+          "3": {
+            "tokens": 351,
+            "rounds": 96
+          }
+        }
+      },
+      {
+        "id": 4,
+        "class": "math",
+        "first_draft_hits": 363,
+        "first_draft_trials": 383,
+        "round_counts": {
+          "1": {
+            "tokens": 384,
+            "rounds": 199
+          },
+          "2": {
+            "tokens": 382,
+            "rounds": 136
+          },
+          "3": {
+            "tokens": 382,
+            "rounds": 105
+          }
+        }
+      },
+      {
+        "id": 5,
+        "class": "math",
+        "first_draft_hits": 367,
+        "first_draft_trials": 396,
+        "round_counts": {
+          "1": {
+            "tokens": 397,
+            "rounds": 207
+          },
+          "2": {
+            "tokens": 396,
+            "rounds": 142
+          },
+          "3": {
+            "tokens": 395,
+            "rounds": 116
+          }
+        }
+      },
+      {
+        "id": 6,
+        "class": "summary",
+        "first_draft_hits": 199,
+        "first_draft_trials": 268,
+        "round_counts": {
+          "1": {
+            "tokens": 268,
+            "rounds": 155
+          },
+          "2": {
+            "tokens": 268,
+            "rounds": 121
+          },
+          "3": {
+            "tokens": 266,
+            "rounds": 112
+          }
+        }
+      },
+      {
+        "id": 7,
+        "class": "summary",
+        "first_draft_hits": 225,
+        "first_draft_trials": 277,
+        "round_counts": {
+          "1": {
+            "tokens": 278,
+            "rounds": 156
+          },
+          "2": {
+            "tokens": 277,
+            "rounds": 117
+          },
+          "3": {
+            "tokens": 278,
+            "rounds": 101
+          }
+        }
+      },
+      {
+        "id": 8,
+        "class": "summary",
+        "first_draft_hits": 210,
+        "first_draft_trials": 275,
+        "round_counts": {
+          "1": {
+            "tokens": 276,
+            "rounds": 159
+          },
+          "2": {
+            "tokens": 275,
+            "rounds": 122
+          },
+          "3": {
+            "tokens": 275,
+            "rounds": 108
+          }
+        }
+      },
+      {
+        "id": 9,
+        "class": "chat",
+        "first_draft_hits": 285,
+        "first_draft_trials": 411,
+        "round_counts": {
+          "1": {
+            "tokens": 411,
+            "rounds": 243
+          },
+          "2": {
+            "tokens": 411,
+            "rounds": 205
+          },
+          "3": {
+            "tokens": 411,
+            "rounds": 183
+          }
+        }
+      },
+      {
+        "id": 10,
+        "class": "chat",
+        "first_draft_hits": 276,
+        "first_draft_trials": 379,
+        "round_counts": {
+          "1": {
+            "tokens": 379,
+            "rounds": 220
+          },
+          "2": {
+            "tokens": 380,
+            "rounds": 178
+          },
+          "3": {
+            "tokens": 377,
+            "rounds": 163
+          }
+        }
+      },
+      {
+        "id": 11,
+        "class": "chat",
+        "first_draft_hits": 197,
+        "first_draft_trials": 407,
+        "round_counts": {
+          "1": {
+            "tokens": 407,
+            "rounds": 278
+          },
+          "2": {
+            "tokens": 408,
+            "rounds": 254
+          },
+          "3": {
+            "tokens": 405,
+            "rounds": 243
+          }
+        }
+      }
+    ]
+  },
+  {
+    "streams": "int4",
+    "mtp_weights": "int4",
+    "head_weights": "int4",
+    "vocab_prefix": 131072,
+    "overall": {
+      "first_draft_hits": 3453,
+      "first_draft_trials": 4255,
+      "first_draft_rate": 0.8115158636897767,
+      "1": {
+        "tokens": 4260,
+        "rounds": 2379,
+        "tokens_per_round": 1.7906683480453973
+      },
+      "2": {
+        "tokens": 4254,
+        "rounds": 1823,
+        "tokens_per_round": 2.333516182117389
+      },
+      "3": {
+        "tokens": 4246,
+        "rounds": 1577,
+        "tokens_per_round": 2.692454026632847
+      }
+    },
+    "categories": {
+      "chat": {
+        "first_draft_hits": 751,
+        "first_draft_trials": 1197,
+        "first_draft_rate": 0.6274018379281537,
+        "1": {
+          "tokens": 1197,
+          "rounds": 742,
+          "tokens_per_round": 1.6132075471698113
+        },
+        "2": {
+          "tokens": 1198,
+          "rounds": 642,
+          "tokens_per_round": 1.8660436137071652
+        },
+        "3": {
+          "tokens": 1191,
+          "rounds": 593,
+          "tokens_per_round": 2.0084317032040473
+        }
+      },
+      "code": {
+        "first_draft_hits": 1008,
+        "first_draft_trials": 1108,
+        "first_draft_rate": 0.9097472924187726,
+        "1": {
+          "tokens": 1110,
+          "rounds": 582,
+          "tokens_per_round": 1.907216494845361
+        },
+        "2": {
+          "tokens": 1108,
+          "rounds": 418,
+          "tokens_per_round": 2.650717703349282
+        },
+        "3": {
+          "tokens": 1108,
+          "rounds": 343,
+          "tokens_per_round": 3.2303206997084546
+        }
+      },
+      "math": {
+        "first_draft_hits": 1064,
+        "first_draft_trials": 1130,
+        "first_draft_rate": 0.9415929203539823,
+        "1": {
+          "tokens": 1131,
+          "rounds": 585,
+          "tokens_per_round": 1.9333333333333333
+        },
+        "2": {
+          "tokens": 1128,
+          "rounds": 401,
+          "tokens_per_round": 2.8129675810473818
+        },
+        "3": {
+          "tokens": 1128,
+          "rounds": 317,
+          "tokens_per_round": 3.558359621451104
+        }
+      },
+      "summary": {
+        "first_draft_hits": 630,
+        "first_draft_trials": 820,
+        "first_draft_rate": 0.7682926829268293,
+        "1": {
+          "tokens": 822,
+          "rounds": 470,
+          "tokens_per_round": 1.748936170212766
+        },
+        "2": {
+          "tokens": 820,
+          "rounds": 362,
+          "tokens_per_round": 2.265193370165746
+        },
+        "3": {
+          "tokens": 819,
+          "rounds": 324,
+          "tokens_per_round": 2.5277777777777777
+        }
+      }
+    },
+    "prompts": [
+      {
+        "id": 0,
+        "class": "code",
+        "first_draft_hits": 373,
+        "first_draft_trials": 401,
+        "round_counts": {
+          "1": {
+            "tokens": 402,
+            "rounds": 208
+          },
+          "2": {
+            "tokens": 401,
+            "rounds": 146
+          },
+          "3": {
+            "tokens": 402,
+            "rounds": 122
+          }
+        }
+      },
+      {
+        "id": 1,
+        "class": "code",
+        "first_draft_hits": 358,
+        "first_draft_trials": 399,
+        "round_counts": {
+          "1": {
+            "tokens": 399,
+            "rounds": 211
+          },
+          "2": {
+            "tokens": 399,
+            "rounds": 157
+          },
+          "3": {
+            "tokens": 397,
+            "rounds": 127
+          }
+        }
+      },
+      {
+        "id": 2,
+        "class": "code",
+        "first_draft_hits": 277,
+        "first_draft_trials": 308,
+        "round_counts": {
+          "1": {
+            "tokens": 309,
+            "rounds": 163
+          },
+          "2": {
+            "tokens": 308,
+            "rounds": 115
+          },
+          "3": {
+            "tokens": 309,
+            "rounds": 94
+          }
+        }
+      },
+      {
+        "id": 3,
+        "class": "math",
+        "first_draft_hits": 335,
+        "first_draft_trials": 351,
+        "round_counts": {
+          "1": {
+            "tokens": 351,
+            "rounds": 179
+          },
+          "2": {
+            "tokens": 350,
+            "rounds": 123
+          },
+          "3": {
+            "tokens": 351,
+            "rounds": 96
+          }
+        }
+      },
+      {
+        "id": 4,
+        "class": "math",
+        "first_draft_hits": 362,
+        "first_draft_trials": 383,
+        "round_counts": {
+          "1": {
+            "tokens": 383,
+            "rounds": 199
+          },
+          "2": {
+            "tokens": 382,
+            "rounds": 136
+          },
+          "3": {
+            "tokens": 382,
+            "rounds": 105
+          }
+        }
+      },
+      {
+        "id": 5,
+        "class": "math",
+        "first_draft_hits": 367,
+        "first_draft_trials": 396,
+        "round_counts": {
+          "1": {
+            "tokens": 397,
+            "rounds": 207
+          },
+          "2": {
+            "tokens": 396,
+            "rounds": 142
+          },
+          "3": {
+            "tokens": 395,
+            "rounds": 116
+          }
+        }
+      },
+      {
+        "id": 6,
+        "class": "summary",
+        "first_draft_hits": 199,
+        "first_draft_trials": 268,
+        "round_counts": {
+          "1": {
+            "tokens": 268,
+            "rounds": 155
+          },
+          "2": {
+            "tokens": 268,
+            "rounds": 121
+          },
+          "3": {
+            "tokens": 266,
+            "rounds": 112
+          }
+        }
+      },
+      {
+        "id": 7,
+        "class": "summary",
+        "first_draft_hits": 224,
+        "first_draft_trials": 277,
+        "round_counts": {
+          "1": {
+            "tokens": 278,
+            "rounds": 156
+          },
+          "2": {
+            "tokens": 277,
+            "rounds": 118
+          },
+          "3": {
+            "tokens": 278,
+            "rounds": 102
+          }
+        }
+      },
+      {
+        "id": 8,
+        "class": "summary",
+        "first_draft_hits": 207,
+        "first_draft_trials": 275,
+        "round_counts": {
+          "1": {
+            "tokens": 276,
+            "rounds": 159
+          },
+          "2": {
+            "tokens": 275,
+            "rounds": 123
+          },
+          "3": {
+            "tokens": 275,
+            "rounds": 110
+          }
+        }
+      },
+      {
+        "id": 9,
+        "class": "chat",
+        "first_draft_hits": 283,
+        "first_draft_trials": 411,
+        "round_counts": {
+          "1": {
+            "tokens": 411,
+            "rounds": 243
+          },
+          "2": {
+            "tokens": 411,
+            "rounds": 207
+          },
+          "3": {
+            "tokens": 409,
+            "rounds": 183
+          }
+        }
+      },
+      {
+        "id": 10,
+        "class": "chat",
+        "first_draft_hits": 274,
+        "first_draft_trials": 379,
+        "round_counts": {
+          "1": {
+            "tokens": 379,
+            "rounds": 220
+          },
+          "2": {
+            "tokens": 379,
+            "rounds": 179
+          },
+          "3": {
+            "tokens": 377,
+            "rounds": 164
+          }
+        }
+      },
+      {
+        "id": 11,
+        "class": "chat",
+        "first_draft_hits": 194,
+        "first_draft_trials": 407,
+        "round_counts": {
+          "1": {
+            "tokens": 407,
+            "rounds": 279
+          },
+          "2": {
+            "tokens": 408,
+            "rounds": 256
+          },
+          "3": {
+            "tokens": 405,
+            "rounds": 246
+          }
+        }
+      }
+    ]
+  },
+  {
+    "streams": "int4",
+    "mtp_weights": "int4",
+    "head_weights": "int4",
+    "vocab_prefix": 98304,
+    "overall": {
+      "first_draft_hits": 3259,
+      "first_draft_trials": 4255,
+      "first_draft_rate": 0.7659224441833138,
+      "1": {
+        "tokens": 4260,
+        "rounds": 2449,
+        "tokens_per_round": 1.7394855042874642
+      },
+      "2": {
+        "tokens": 4254,
+        "rounds": 1914,
+        "tokens_per_round": 2.2225705329153604
+      },
+      "3": {
+        "tokens": 4246,
+        "rounds": 1694,
+        "tokens_per_round": 2.5064935064935066
+      }
+    },
+    "categories": {
+      "chat": {
+        "first_draft_hits": 660,
+        "first_draft_trials": 1197,
+        "first_draft_rate": 0.5513784461152882,
+        "1": {
+          "tokens": 1197,
+          "rounds": 782,
+          "tokens_per_round": 1.530690537084399
+        },
+        "2": {
+          "tokens": 1198,
+          "rounds": 692,
+          "tokens_per_round": 1.73121387283237
+        },
+        "3": {
+          "tokens": 1191,
+          "rounds": 651,
+          "tokens_per_round": 1.8294930875576036
+        }
+      },
+      "code": {
+        "first_draft_hits": 988,
+        "first_draft_trials": 1108,
+        "first_draft_rate": 0.8916967509025271,
+        "1": {
+          "tokens": 1110,
+          "rounds": 587,
+          "tokens_per_round": 1.8909710391822827
+        },
+        "2": {
+          "tokens": 1108,
+          "rounds": 422,
+          "tokens_per_round": 2.625592417061611
+        },
+        "3": {
+          "tokens": 1108,
+          "rounds": 353,
+          "tokens_per_round": 3.138810198300283
+        }
+      },
+      "math": {
+        "first_draft_hits": 1053,
+        "first_draft_trials": 1130,
+        "first_draft_rate": 0.9318584070796461,
+        "1": {
+          "tokens": 1131,
+          "rounds": 588,
+          "tokens_per_round": 1.9234693877551021
+        },
+        "2": {
+          "tokens": 1128,
+          "rounds": 405,
+          "tokens_per_round": 2.785185185185185
+        },
+        "3": {
+          "tokens": 1128,
+          "rounds": 323,
+          "tokens_per_round": 3.4922600619195046
+        }
+      },
+      "summary": {
+        "first_draft_hits": 558,
+        "first_draft_trials": 820,
+        "first_draft_rate": 0.6804878048780488,
+        "1": {
+          "tokens": 822,
+          "rounds": 492,
+          "tokens_per_round": 1.670731707317073
+        },
+        "2": {
+          "tokens": 820,
+          "rounds": 395,
+          "tokens_per_round": 2.0759493670886076
+        },
+        "3": {
+          "tokens": 819,
+          "rounds": 367,
+          "tokens_per_round": 2.231607629427793
+        }
+      }
+    },
+    "prompts": [
+      {
+        "id": 0,
+        "class": "code",
+        "first_draft_hits": 373,
+        "first_draft_trials": 401,
+        "round_counts": {
+          "1": {
+            "tokens": 402,
+            "rounds": 208
+          },
+          "2": {
+            "tokens": 401,
+            "rounds": 146
+          },
+          "3": {
+            "tokens": 402,
+            "rounds": 122
+          }
+        }
+      },
+      {
+        "id": 1,
+        "class": "code",
+        "first_draft_hits": 338,
+        "first_draft_trials": 399,
+        "round_counts": {
+          "1": {
+            "tokens": 399,
+            "rounds": 216
+          },
+          "2": {
+            "tokens": 399,
+            "rounds": 161
+          },
+          "3": {
+            "tokens": 397,
+            "rounds": 137
+          }
+        }
+      },
+      {
+        "id": 2,
+        "class": "code",
+        "first_draft_hits": 277,
+        "first_draft_trials": 308,
+        "round_counts": {
+          "1": {
+            "tokens": 309,
+            "rounds": 163
+          },
+          "2": {
+            "tokens": 308,
+            "rounds": 115
+          },
+          "3": {
+            "tokens": 309,
+            "rounds": 94
+          }
+        }
+      },
+      {
+        "id": 3,
+        "class": "math",
+        "first_draft_hits": 335,
+        "first_draft_trials": 351,
+        "round_counts": {
+          "1": {
+            "tokens": 351,
+            "rounds": 179
+          },
+          "2": {
+            "tokens": 350,
+            "rounds": 123
+          },
+          "3": {
+            "tokens": 351,
+            "rounds": 96
+          }
+        }
+      },
+      {
+        "id": 4,
+        "class": "math",
+        "first_draft_hits": 351,
+        "first_draft_trials": 383,
+        "round_counts": {
+          "1": {
+            "tokens": 383,
+            "rounds": 202
+          },
+          "2": {
+            "tokens": 382,
+            "rounds": 140
+          },
+          "3": {
+            "tokens": 382,
+            "rounds": 111
+          }
+        }
+      },
+      {
+        "id": 5,
+        "class": "math",
+        "first_draft_hits": 367,
+        "first_draft_trials": 396,
+        "round_counts": {
+          "1": {
+            "tokens": 397,
+            "rounds": 207
+          },
+          "2": {
+            "tokens": 396,
+            "rounds": 142
+          },
+          "3": {
+            "tokens": 395,
+            "rounds": 116
+          }
+        }
+      },
+      {
+        "id": 6,
+        "class": "summary",
+        "first_draft_hits": 199,
+        "first_draft_trials": 268,
+        "round_counts": {
+          "1": {
+            "tokens": 268,
+            "rounds": 155
+          },
+          "2": {
+            "tokens": 268,
+            "rounds": 121
+          },
+          "3": {
+            "tokens": 266,
+            "rounds": 112
+          }
+        }
+      },
+      {
+        "id": 7,
+        "class": "summary",
+        "first_draft_hits": 152,
+        "first_draft_trials": 277,
+        "round_counts": {
+          "1": {
+            "tokens": 278,
+            "rounds": 178
+          },
+          "2": {
+            "tokens": 277,
+            "rounds": 151
+          },
+          "3": {
+            "tokens": 278,
+            "rounds": 145
+          }
+        }
+      },
+      {
+        "id": 8,
+        "class": "summary",
+        "first_draft_hits": 207,
+        "first_draft_trials": 275,
+        "round_counts": {
+          "1": {
+            "tokens": 276,
+            "rounds": 159
+          },
+          "2": {
+            "tokens": 275,
+            "rounds": 123
+          },
+          "3": {
+            "tokens": 275,
+            "rounds": 110
+          }
+        }
+      },
+      {
+        "id": 9,
+        "class": "chat",
+        "first_draft_hits": 238,
+        "first_draft_trials": 411,
+        "round_counts": {
+          "1": {
+            "tokens": 411,
+            "rounds": 260
+          },
+          "2": {
+            "tokens": 411,
+            "rounds": 232
+          },
+          "3": {
+            "tokens": 409,
+            "rounds": 208
+          }
+        }
+      },
+      {
+        "id": 10,
+        "class": "chat",
+        "first_draft_hits": 274,
+        "first_draft_trials": 379,
+        "round_counts": {
+          "1": {
+            "tokens": 379,
+            "rounds": 220
+          },
+          "2": {
+            "tokens": 379,
+            "rounds": 179
+          },
+          "3": {
+            "tokens": 377,
+            "rounds": 164
+          }
+        }
+      },
+      {
+        "id": 11,
+        "class": "chat",
+        "first_draft_hits": 148,
+        "first_draft_trials": 407,
+        "round_counts": {
+          "1": {
+            "tokens": 407,
+            "rounds": 302
+          },
+          "2": {
+            "tokens": 408,
+            "rounds": 281
+          },
+          "3": {
+            "tokens": 405,
+            "rounds": 279
+          }
+        }
+      }
+    ]
+  },
+  {
+    "streams": "int4",
+    "mtp_weights": "int4",
+    "head_weights": "int4",
+    "vocab_prefix": 65536,
+    "overall": {
+      "first_draft_hits": 3001,
+      "first_draft_trials": 4255,
+      "first_draft_rate": 0.7052878965922444,
+      "1": {
+        "tokens": 4261,
+        "rounds": 2589,
+        "tokens_per_round": 1.645809192738509
+      },
+      "2": {
+        "tokens": 4251,
+        "rounds": 2103,
+        "tokens_per_round": 2.021398002853067
+      },
+      "3": {
+        "tokens": 4246,
+        "rounds": 1881,
+        "tokens_per_round": 2.257309941520468
+      }
+    },
+    "categories": {
+      "chat": {
+        "first_draft_hits": 527,
+        "first_draft_trials": 1197,
+        "first_draft_rate": 0.4402673350041771,
+        "1": {
+          "tokens": 1198,
+          "rounds": 856,
+          "tokens_per_round": 1.3995327102803738
+        },
+        "2": {
+          "tokens": 1196,
+          "rounds": 782,
+          "tokens_per_round": 1.5294117647058822
+        },
+        "3": {
+          "tokens": 1191,
+          "rounds": 743,
+          "tokens_per_round": 1.6029609690444144
+        }
+      },
+      "code": {
+        "first_draft_hits": 963,
+        "first_draft_trials": 1108,
+        "first_draft_rate": 0.8691335740072202,
+        "1": {
+          "tokens": 1110,
+          "rounds": 600,
+          "tokens_per_round": 1.85
+        },
+        "2": {
+          "tokens": 1107,
+          "rounds": 440,
+          "tokens_per_round": 2.515909090909091
+        },
+        "3": {
+          "tokens": 1108,
+          "rounds": 371,
+          "tokens_per_round": 2.986522911051213
+        }
+      },
+      "math": {
+        "first_draft_hits": 1019,
+        "first_draft_trials": 1130,
+        "first_draft_rate": 0.9017699115044248,
+        "1": {
+          "tokens": 1131,
+          "rounds": 598,
+          "tokens_per_round": 1.891304347826087
+        },
+        "2": {
+          "tokens": 1128,
+          "rounds": 428,
+          "tokens_per_round": 2.635514018691589
+        },
+        "3": {
+          "tokens": 1128,
+          "rounds": 343,
+          "tokens_per_round": 3.2886297376093294
+        }
+      },
+      "summary": {
+        "first_draft_hits": 492,
+        "first_draft_trials": 820,
+        "first_draft_rate": 0.6,
+        "1": {
+          "tokens": 822,
+          "rounds": 535,
+          "tokens_per_round": 1.5364485981308411
+        },
+        "2": {
+          "tokens": 820,
+          "rounds": 453,
+          "tokens_per_round": 1.8101545253863134
+        },
+        "3": {
+          "tokens": 819,
+          "rounds": 424,
+          "tokens_per_round": 1.9316037735849056
+        }
+      }
+    },
+    "prompts": [
+      {
+        "id": 0,
+        "class": "code",
+        "first_draft_hits": 372,
+        "first_draft_trials": 401,
+        "round_counts": {
+          "1": {
+            "tokens": 402,
+            "rounds": 208
+          },
+          "2": {
+            "tokens": 401,
+            "rounds": 146
+          },
+          "3": {
+            "tokens": 402,
+            "rounds": 122
+          }
+        }
+      },
+      {
+        "id": 1,
+        "class": "code",
+        "first_draft_hits": 317,
+        "first_draft_trials": 399,
+        "round_counts": {
+          "1": {
+            "tokens": 399,
+            "rounds": 228
+          },
+          "2": {
+            "tokens": 398,
+            "rounds": 178
+          },
+          "3": {
+            "tokens": 397,
+            "rounds": 153
+          }
+        }
+      },
+      {
+        "id": 2,
+        "class": "code",
+        "first_draft_hits": 274,
+        "first_draft_trials": 308,
+        "round_counts": {
+          "1": {
+            "tokens": 309,
+            "rounds": 164
+          },
+          "2": {
+            "tokens": 308,
+            "rounds": 116
+          },
+          "3": {
+            "tokens": 309,
+            "rounds": 96
+          }
+        }
+      },
+      {
+        "id": 3,
+        "class": "math",
+        "first_draft_hits": 334,
+        "first_draft_trials": 351,
+        "round_counts": {
+          "1": {
+            "tokens": 351,
+            "rounds": 179
+          },
+          "2": {
+            "tokens": 350,
+            "rounds": 124
+          },
+          "3": {
+            "tokens": 351,
+            "rounds": 95
+          }
+        }
+      },
+      {
+        "id": 4,
+        "class": "math",
+        "first_draft_hits": 319,
+        "first_draft_trials": 383,
+        "round_counts": {
+          "1": {
+            "tokens": 383,
+            "rounds": 212
+          },
+          "2": {
+            "tokens": 382,
+            "rounds": 162
+          },
+          "3": {
+            "tokens": 382,
+            "rounds": 132
+          }
+        }
+      },
+      {
+        "id": 5,
+        "class": "math",
+        "first_draft_hits": 366,
+        "first_draft_trials": 396,
+        "round_counts": {
+          "1": {
+            "tokens": 397,
+            "rounds": 207
+          },
+          "2": {
+            "tokens": 396,
+            "rounds": 142
+          },
+          "3": {
+            "tokens": 395,
+            "rounds": 116
+          }
+        }
+      },
+      {
+        "id": 6,
+        "class": "summary",
+        "first_draft_hits": 197,
+        "first_draft_trials": 268,
+        "round_counts": {
+          "1": {
+            "tokens": 268,
+            "rounds": 155
+          },
+          "2": {
+            "tokens": 268,
+            "rounds": 124
+          },
+          "3": {
+            "tokens": 266,
+            "rounds": 112
+          }
+        }
+      },
+      {
+        "id": 7,
+        "class": "summary",
+        "first_draft_hits": 91,
+        "first_draft_trials": 277,
+        "round_counts": {
+          "1": {
+            "tokens": 278,
+            "rounds": 219
+          },
+          "2": {
+            "tokens": 277,
+            "rounds": 204
+          },
+          "3": {
+            "tokens": 278,
+            "rounds": 199
+          }
+        }
+      },
+      {
+        "id": 8,
+        "class": "summary",
+        "first_draft_hits": 204,
+        "first_draft_trials": 275,
+        "round_counts": {
+          "1": {
+            "tokens": 276,
+            "rounds": 161
+          },
+          "2": {
+            "tokens": 275,
+            "rounds": 125
+          },
+          "3": {
+            "tokens": 275,
+            "rounds": 113
+          }
+        }
+      },
+      {
+        "id": 9,
+        "class": "chat",
+        "first_draft_hits": 175,
+        "first_draft_trials": 411,
+        "round_counts": {
+          "1": {
+            "tokens": 411,
+            "rounds": 295
+          },
+          "2": {
+            "tokens": 411,
+            "rounds": 269
+          },
+          "3": {
+            "tokens": 409,
+            "rounds": 250
+          }
+        }
+      },
+      {
+        "id": 10,
+        "class": "chat",
+        "first_draft_hits": 272,
+        "first_draft_trials": 379,
+        "round_counts": {
+          "1": {
+            "tokens": 379,
+            "rounds": 221
+          },
+          "2": {
+            "tokens": 379,
+            "rounds": 181
+          },
+          "3": {
+            "tokens": 377,
+            "rounds": 165
+          }
+        }
+      },
+      {
+        "id": 11,
+        "class": "chat",
+        "first_draft_hits": 80,
+        "first_draft_trials": 407,
+        "round_counts": {
+          "1": {
+            "tokens": 408,
+            "rounds": 340
+          },
+          "2": {
+            "tokens": 406,
+            "rounds": 332
+          },
+          "3": {
+            "tokens": 405,
+            "rounds": 328
+          }
+        }
+      }
+    ]
+  }
+]
