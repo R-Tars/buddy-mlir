@@ -20,6 +20,8 @@ def fake_runner():
     request = json.loads((directory / "request.json").read_text())
     config = json.loads((root / "queue.json").read_text())
     mtp_build = request.get("model_build") == "mtp2"
+    task_020 = request.get("task") == "020"
+    case = label.split("-retry-", 1)[0]
     if (
         label == "d-9"
         and scenario == "retry"
@@ -32,8 +34,24 @@ def fake_runner():
         (directory / "exit").write_text("75\n")
         return 75
 
+    if (
+        scenario == "mtp-020-recover"
+        and label == "m-9"
+        or scenario == "mtp-020-skip"
+        and case == "m-9"
+        or scenario == "mtp-020-stop"
+        and case in {"p-9", "m-9", "l-9"}
+    ):
+        (directory / "memory.tsv").write_text(
+            "time_s\tavailable_kib\tfree_kib\tcached_kib\tanon_pages_kib\tvmrss_kib\toutput_bytes\n"
+            "0\t300000\t100000\t200000\t31000000\t30000000\t0\n"
+        )
+        (directory / "stderr.txt").write_text("MemAvailable stop: 300000 KiB\n")
+        (directory / "exit").write_text("70\n")
+        return 70
+
     stopped = False
-    if mtp_build and label.startswith(("p-", "m0-", "m1-")):
+    if mtp_build and label.startswith(("p-", "m0-", "m1-", "m-", "l-")):
         key = label.split("-")[1]
         ids = list(map(int, (root / f"a-{key}.ids").read_text().split()))
         stopped = ids[-1] in (248044, 248046)
@@ -54,6 +72,8 @@ def fake_runner():
         ids[5] += 1
     if scenario == "mtp-mismatch" and label == "m0-9":
         ids[5] += 1
+    if scenario == "mtp-020-mismatch" and label == "m-9":
+        ids[5] += 1
     with (directory / "stdout.jsonl").open("w") as stream:
         for i, token in enumerate(ids):
             stream.write(
@@ -68,7 +88,16 @@ def fake_runner():
                 + "\n"
             )
         stream.write('{"event":"done"}\n')
-    (directory / "memory.tsv").write_text("time_s\tavailable_kib\n0\t2000000\n")
+    if task_020:
+        (directory / "memory.tsv").write_text(
+            "time_s\tavailable_kib\tfree_kib\tcached_kib\tanon_pages_kib\tvmrss_kib\toutput_bytes\n"
+            "0\t2000000\t1000000\t1000000\t30000000\t28000000\t0\n"
+            "1\t500000\t200000\t300000\t31500000\t29000000\t100\n"
+        )
+    else:
+        (directory / "memory.tsv").write_text(
+            "time_s\tavailable_kib\n0\t2000000\n"
+        )
     n = len(ids) - 1
     if mtp_build:
         offset = 0
@@ -178,9 +207,70 @@ def main():
     parser.add_argument("inputs", type=Path)
     parser.add_argument("workspace", type=Path)
     parser.add_argument("--mtp", action="store_true")
+    parser.add_argument("--mtp-020", action="store_true")
     args = parser.parse_args()
     queue = importlib.import_module("queue-k3")
     bench = importlib.import_module("benchmark-k3")
+    if args.mtp_020:
+        config = json.loads((args.inputs / "queue.json").read_text())
+        expected = [
+            f"{group.lower()}-{prompt['id']}"
+            for group, prompt, _ in bench.mtp_020_cases(config)
+        ]
+        assert len(expected) == 42 and expected[:6] == [
+            "p-9",
+            "m-9",
+            "l-9",
+            "p-0",
+            "m-0",
+            "l-0",
+        ]
+        for scenario, skipped, retries in (
+            ("mtp-020-recover", [], 1),
+            ("mtp-020-skip", ["m-9"], 1),
+        ):
+            root, code, state, waits = run_fake(
+                queue, args.inputs, args.workspace, scenario
+            )
+            assert code == 0 and state["state"] == "done"
+            assert [row["label"] for row in state["completed"]] == [
+                label for label in expected if label not in skipped
+            ]
+            assert [row["label"] for row in state["skipped"]] == skipped
+            assert waits.count(60) == retries and waits.count(10) == 41
+            for row in state["completed"]:
+                directory = root / "runs" / row["directory"]
+                request = json.loads((directory / "request.json").read_text())
+                assert request["task"] == "020" and request["draft_ids"] is None
+                assert request["log_drafts"] == (row["row"]["group"] == "L")
+                assert row["row"]["below_memory_target"]
+                assert row["row"]["min_memory_phase"] == "decode"
+
+        _, code, state, waits = run_fake(
+            queue, args.inputs, args.workspace, "mtp-020-stop"
+        )
+        assert code == 1 and "three consecutive" in state["error"]
+        assert [row["label"] for row in state["skipped"]] == expected[:3]
+        assert not state["completed"] and len(state["attempts"]) == 6
+        assert waits.count(60) == 3 and waits.count(10) == 2
+
+        _, code, state, _ = run_fake(
+            queue, args.inputs, args.workspace, "mtp-020-mismatch"
+        )
+        assert code == 1 and "output index 5" in state["error"]
+        assert [row["label"] for row in state["completed"]] == ["p-9"]
+
+        stop = importlib.import_module("run-on-k3").memory_stop
+        assert stop(307199, None, True)
+        assert not stop(307200, None, True)
+        assert not stop(511999, 512000, True)
+        assert stop(511999, 511999, True)
+        assert not stop(512000, 511999, True)
+        assert stop(1048575, None, False)
+        print(
+            "020 fake queues passed: retry success, repeat stop and continue, three stops, mismatch, memory thresholds."
+        )
+        return 0
     if args.mtp:
         root, code, state, waits = run_fake(
             queue, args.inputs, args.workspace, "mtp-retry"

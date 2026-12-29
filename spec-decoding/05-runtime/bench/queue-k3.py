@@ -14,7 +14,9 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 bench = importlib.import_module("benchmark-k3")
-DEFERRED = importlib.import_module("run-on-k3").PREFLIGHT_DEFERRED
+runner = importlib.import_module("run-on-k3")
+DEFERRED = runner.PREFLIGHT_DEFERRED
+MEMORY_STOP = runner.MEMORY_STOP
 
 RETRY_INTERVAL = 300
 WAIT_LIMIT = 3 * 60 * 60
@@ -46,6 +48,8 @@ class Queue:
         self.runner = self.root / "run-on-k3.py"
         self.board = self.root.parent.parent
         self.model_build = None
+        self.task_020 = False
+        self.consecutive_memory_stops = 0
         self.benchmark = bench.Benchmark(
             argparse.Namespace(local=True, work=self.runs, inbox=None)
         )
@@ -187,6 +191,8 @@ class Queue:
             request.update(
                 model_build=self.model_build, mtp=mtp, log_drafts=log_drafts
             )
+        if self.task_020:
+            request["task"] = "020"
         self.status["current"] = {
             "label": label,
             "phase": "preflight",
@@ -199,9 +205,12 @@ class Queue:
                 self.status["current"].update(attempt=label, phase="validating")
                 self.publish()
                 return (*reused, "reused")
-        if any(case["source"] == "new" for case in self.status["completed"]):
+        if self.status.get("skipped") or any(
+            case["source"] == "new" for case in self.status["completed"]
+        ):
             self.sleep(INTER_RUN_INTERVAL)
         attempt = 0
+        memory_retried = False
         while True:
             name = label if not attempt else f"{label}-retry-{attempt}"
             directory, status = self.attempt(name, label, request)
@@ -213,12 +222,35 @@ class Queue:
                     drafts,
                     mtp=mtp,
                     mtp_build=self.model_build == "mtp2",
+                    task_020=self.task_020,
                 )
                 if log_drafts:
                     bench.check_mtp_log(
                         directory, result[0], result[2], prompt["tokens"]
                     )
+                self.consecutive_memory_stops = 0
                 return (*result, "new")
+            if self.task_020 and status == MEMORY_STOP:
+                if not memory_retried:
+                    self.status["current"]["phase"] = (
+                        "waiting-after-memory-stop"
+                    )
+                    self.publish()
+                    self.sleep(60)
+                    memory_retried = True
+                    attempt += 1
+                    continue
+                self.status["skipped"].append(
+                    {"label": label, "directory": name, "reason": "memory"}
+                )
+                self.status["current"] = None
+                self.consecutive_memory_stops += 1
+                self.publish()
+                if self.consecutive_memory_stops >= 3:
+                    raise RuntimeError(
+                        "three consecutive cases stopped on memory"
+                    )
+                return None
             marker = directory / "deferred.txt"
             stdout = directory / "stdout.jsonl"
             if (
@@ -379,6 +411,54 @@ class Queue:
         self.compare(label, prompt, result, plain[:2], None)
         self.finish_case(label, "F-mtp", prompt, result)
 
+    def mtp_complete_cases(self, config):
+        self.model_build = "mtp2"
+        self.task_020 = True
+        self.status["skipped"] = []
+        baselines = {}
+        for group, prompt, steps in bench.mtp_020_cases(config):
+            key = prompt["id"]
+            label = f"{group.lower()}-{key}"
+            prefix = group.split("-", 1)[0]
+            sampled = bench.SAMPLING if prefix == "E" else ()
+            mtp = group in {"M", "L", "E-mtp", "F-mtp"}
+            result = self.run_case(
+                label,
+                prompt,
+                steps=steps,
+                sampling=sampled,
+                mtp=mtp,
+                log_drafts=group == "L",
+            )
+            if result is None:
+                continue
+            if prefix in {"P", "M", "L"}:
+                ids = self.ids(f"a-{key}.ids")
+                expected = baselines.get(
+                    ("P", key), (ids, ids[-1] in (248044, 248046))
+                )
+                identical = "yes"
+            else:
+                expected = baselines.get((prefix, key))
+                identical = (
+                    "reference"
+                    if not mtp
+                    else ("yes" if expected else "unpaired")
+                )
+            if expected is not None:
+                self.compare(label, prompt, result, expected, None)
+            if prefix == "F" and (
+                result[1] or len(result[0]) - 1 != steps - prompt["tokens"]
+            ):
+                raise RuntimeError(f"{label}: decode did not fill the context")
+            if group in {"M", "L"} and result[2]["plain_steps"]:
+                raise RuntimeError(
+                    f"{label}: unexpectedly switched to plain decode"
+                )
+            if not mtp:
+                baselines[(prefix, key)] = result[:2]
+            self.finish_case(label, group, prompt, result, identical=identical)
+
     def replay_cases(self, cfg, prompts):
         prompt = prompts[9]
         expected = self.ids("a-9.ids"), cfg["a9_stopped"]
@@ -405,7 +485,9 @@ class Queue:
         try:
             cfg = json.loads((self.root / "queue.json").read_text())
             prompts = {p["id"]: p for p in cfg["prompts"]}
-            if cfg.get("model_build") == "mtp2":
+            if cfg.get("task") == "020":
+                self.mtp_complete_cases(cfg)
+            elif cfg.get("model_build") == "mtp2":
                 self.mtp_cases(cfg, prompts)
             else:
                 self.replay_cases(cfg, prompts)

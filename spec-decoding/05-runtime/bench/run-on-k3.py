@@ -13,6 +13,9 @@ from pathlib import Path
 QWEN = Path.home() / "qwen4"
 BIN = QWEN / "bin-013"
 MIN_AVAILABLE = 1024 * 1024
+MTP_LOW = 512000
+MTP_CRITICAL = 307200
+MEMORY_STOP = 70
 PREFLIGHT_DEFERRED = 75
 START = r"""
 set -eu
@@ -58,12 +61,35 @@ class PreflightBusy(RuntimeError):
     pass
 
 
-def available_kib():
+MEMORY_FIELDS = ("MemAvailable", "MemFree", "Cached", "AnonPages")
+
+
+def memory_kib():
     with Path("/proc/meminfo").open() as stream:
-        for line in stream:
-            if line.startswith("MemAvailable:"):
-                return int(line.split()[1])
-    raise RuntimeError("MemAvailable is missing")
+        return {
+            key: int(value.split()[0])
+            for key, _, value in (line.partition(":") for line in stream)
+            if key in MEMORY_FIELDS
+        }
+
+
+def resident_kib(pid):
+    try:
+        with Path(f"/proc/{pid}/status").open() as stream:
+            for line in stream:
+                if line.startswith("VmRSS:"):
+                    return int(line.split()[1])
+    except FileNotFoundError:
+        pass
+    return None
+
+
+def memory_stop(available, previous, mtp_limits):
+    if not mtp_limits:
+        return available < MIN_AVAILABLE
+    return available < MTP_CRITICAL or (
+        available < MTP_LOW and previous is not None and previous < MTP_LOW
+    )
 
 
 def stop_child(child):
@@ -105,6 +131,7 @@ def run_case(directory, request, defer_busy=False):
         environment["BUDDY_K3_DEFERRED_FILE"] = str(deferred)
     draft_ids = request["draft_ids"]
     model_build = request.get("model_build", "replay")
+    mtp_limits = model_build == "mtp2" and request.get("task") == "020"
     mtp = request.get("mtp", False)
     if model_build == "mtp2":
         for key in (
@@ -120,6 +147,7 @@ def run_case(directory, request, defer_busy=False):
                 environment["BUDDY_QWEN4_DRAFT_LOG"] = str(
                     directory / "mtp-drafts.csv"
                 )
+            if mtp_limits or request["log_drafts"]:
                 environment["BUDDY_QWEN4_MIN_TOKENS_PER_ROUND"] = "0"
     if draft_ids is not None:
         path = directory / "draft.ids"
@@ -155,22 +183,44 @@ def run_case(directory, request, defer_busy=False):
         (directory / "stderr.txt").open("x") as stderr,
         (directory / "memory.tsv").open("x", buffering=1) as memory,
     ):
-        memory.write("time_s\tavailable_kib\n")
+        header = "time_s\tavailable_kib"
+        if mtp_limits:
+            header += "\tfree_kib\tcached_kib\tanon_pages_kib\tvmrss_kib\toutput_bytes"
+        memory.write(header + "\n")
         with subprocess.Popen(
             args, stdout=stdout, stderr=stderr, env=environment
         ) as child:
             try:
+                previous = None
                 while child.poll() is None:
                     tick = time.monotonic()
-                    available = available_kib()
-                    memory.write(f"{time.time():.3f}\t{available}\n")
-                    if available < MIN_AVAILABLE:
-                        stderr.write(
-                            f"MemAvailable below 1 GiB: {available} KiB\n"
+                    sample = memory_kib()
+                    available = sample["MemAvailable"]
+                    line = f"{time.time():.3f}\t{available}"
+                    if mtp_limits:
+                        rss = resident_kib(child.pid)
+                        line += "".join(
+                            f"\t{sample[key]}" for key in MEMORY_FIELDS[1:]
                         )
+                        line += f"\t{'' if rss is None else rss}\t{os.fstat(stdout.fileno()).st_size}"
+                    memory.write(line + "\n")
+                    if (
+                        memory_stop(available, previous, mtp_limits)
+                        and child.poll() is None
+                    ):
+                        if mtp_limits:
+                            stderr.write(
+                                f"MemAvailable stop: {available} KiB "
+                                f"(previous: {previous} KiB)\n"
+                            )
+                        else:
+                            stderr.write(
+                                f"MemAvailable below 1 GiB: {available} KiB\n"
+                            )
                         stderr.flush()
                         stop_child(child)
-                        return 70
+                        return MEMORY_STOP
+                    previous = available
                     time.sleep(max(0, tick + 1 - time.monotonic()))
             finally:
                 stop_child(child)

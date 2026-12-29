@@ -819,6 +819,9 @@ def save_run(target, source, ids):
             bench.MTP_TIMING,
             bench.VERIFY_TIMING,
             re.compile(r"^MemAvailable below 1 GiB: \d+ KiB$"),
+            re.compile(
+                r"^MemAvailable stop: \d+ KiB \(previous: (?:\d+|None) KiB\)$"
+            ),
         )
         stats = [
             ("[Qwen4] " if line.startswith("[Qwen4] ") else "") + match.group(0)

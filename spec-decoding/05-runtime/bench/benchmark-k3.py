@@ -118,16 +118,36 @@ def locate_output(index, output, drafts, prompt_tokens):
     return location
 
 
-def case_result(directory, drafts, *, mtp=False, mtp_build=False):
+def memory_phase(samples, lowest, prefill_ms=None):
+    if int(lowest["output_bytes"]):
+        return "decode"
+    first = next(
+        (i for i, sample in enumerate(samples) if int(sample["output_bytes"])),
+        None,
+    )
+    if not first or prefill_ms is None:
+        return "load/prefill"
+    before = float(samples[first - 1]["time_s"]) - prefill_ms / 1000
+    after = float(samples[first]["time_s"]) - prefill_ms / 1000
+    when = float(lowest["time_s"])
+    if when < before:
+        return "load"
+    if when >= after:
+        return "prefill"
+    return "load/prefill"
+
+
+def case_result(
+    directory, drafts, *, mtp=False, mtp_build=False, task_020=False
+):
     label = directory.name
     ids, stopped = read_tokens(directory / "stdout.jsonl")
     stderr = (directory / "stderr.txt").read_text()
     with (directory / "memory.tsv").open() as stream:
-        memory = min(
-            int(row["available_kib"])
-            for row in csv.DictReader(stream, delimiter="\t")
-        )
-    if memory < 1024 * 1024:
+        samples = list(csv.DictReader(stream, delimiter="\t"))
+    lowest = min(samples, key=lambda row: int(row["available_kib"]))
+    memory = int(lowest["available_kib"])
+    if not task_020 and memory < 1024 * 1024:
         raise RuntimeError(f"{label} fell below 1 GiB of available memory")
     if drafts is None and not mtp:
         timing = TIMING.search(stderr)
@@ -192,7 +212,24 @@ def case_result(directory, drafts, *, mtp=False, mtp_build=False):
                 row["repair_ms"],
                 row["mtp_prefill_ms"],
             ) = map(float, timings.groups()[1:])
+    if task_020:
+        row["below_memory_target"] = memory < 512000
+        row["min_memory_phase"] = memory_phase(
+            samples, lowest, row.get("prefill_ms")
+        )
     return ids, stopped, row
+
+
+def mtp_020_cases(config):
+    prompts = {p["id"]: p for p in config["prompts"]}
+    for key in (9, 0, *range(1, 9), 10, 11):
+        for group in ("P", "M", "L"):
+            yield group, prompts[key], 448
+    for group in ("F-plain", "F-mtp"):
+        yield group, config["long_prompts"][0], MAX_CONTEXT
+    for key in (0, 9):
+        for group in ("E-plain", "E-mtp"):
+            yield group, prompts[key], 448
 
 
 def check_mtp_log(directory, ids, row, prompt_tokens):

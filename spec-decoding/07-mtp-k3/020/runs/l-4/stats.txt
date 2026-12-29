@@ -1,0 +1,5 @@
+[Qwen4] generation prefill_ms=6503.672 decode_ms=25432.872
+[Qwen4] speculation rounds=137 drafts=274 accepted=246 tokens_per_round=2.796 plain=0 decode_tok_s=15.059
+[Qwen4] MTP 274 drafts; layer 2.469 ms/draft; head 6.402 ms/draft; repair 188.6 ms; prefill 119.1 ms
+[Qwen4] verify 20315.7 ms; commit 1036.1 ms
+[Qwen4] n-gram lookups 8.8 ms (prefill) 0.0 ms (decode); calls 6333.9 ms (prefill) 0.0 ms (decode)

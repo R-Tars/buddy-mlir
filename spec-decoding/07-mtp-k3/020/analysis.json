@@ -1,0 +1,1603 @@
+{
+  "state": "done",
+  "completed": 42,
+  "skipped": [],
+  "gate_output": true,
+  "output_difference": null,
+  "gate_hits": true,
+  "speeds": [
+    {
+      "prompt": 0,
+      "class": "code",
+      "p_decode_ms": 39143.189,
+      "m_decode_ms": 26272.713,
+      "p_total_ms": 45462.574,
+      "m_total_ms": 32712.556,
+      "measured": 1.4898799754711285,
+      "with_prefill": 1.3897591493614867,
+      "formula": 1.4898799754711285,
+      "formula_error": 0.0,
+      "component_formula": 1.4904954575958504
+    },
+    {
+      "prompt": 1,
+      "class": "code",
+      "p_decode_ms": 38967.278,
+      "m_decode_ms": 27249.26,
+      "p_total_ms": 45297.057,
+      "m_total_ms": 33686.909,
+      "measured": 1.430030687071869,
+      "with_prefill": 1.3446486586228497,
+      "formula": 1.430030687071869,
+      "formula_error": 0.0,
+      "component_formula": 1.4305844564162946
+    },
+    {
+      "prompt": 2,
+      "class": "code",
+      "p_decode_ms": 30162.271,
+      "m_decode_ms": 20112.476,
+      "p_total_ms": 36748.16,
+      "m_total_ms": 26830.505999999998,
+      "measured": 1.49967965157547,
+      "with_prefill": 1.3696409601816681,
+      "formula": 1.49967965157547,
+      "formula_error": 0.0,
+      "component_formula": 1.5002844655449998
+    },
+    {
+      "prompt": 3,
+      "class": "math",
+      "p_decode_ms": 34282.622,
+      "m_decode_ms": 22408.388,
+      "p_total_ms": 40687.741,
+      "m_total_ms": 28925.12,
+      "measured": 1.5299013030299191,
+      "with_prefill": 1.4066576387582836,
+      "formula": 1.5299013030299191,
+      "formula_error": 0.0,
+      "component_formula": 1.5305263983110855
+    },
+    {
+      "prompt": 4,
+      "class": "math",
+      "p_decode_ms": 37376.357,
+      "m_decode_ms": 24466.346,
+      "p_total_ms": 43743.763000000006,
+      "m_total_ms": 30973.676,
+      "measured": 1.5276640410464235,
+      "with_prefill": 1.4122883896635325,
+      "formula": 1.5276640410464235,
+      "formula_error": 0.0,
+      "component_formula": 1.5282628197684405
+    },
+    {
+      "prompt": 5,
+      "class": "math",
+      "p_decode_ms": 38617.697,
+      "m_decode_ms": 24887.963,
+      "p_total_ms": 44987.434,
+      "m_total_ms": 31360.438000000002,
+      "measured": 1.551661620519124,
+      "with_prefill": 1.4345282422394738,
+      "formula": 1.551661620519124,
+      "formula_error": 0.0,
+      "component_formula": 1.5523092278268222
+    },
+    {
+      "prompt": 6,
+      "class": "summary",
+      "p_decode_ms": 26207.835,
+      "m_decode_ms": 21357.994,
+      "p_total_ms": 32755.928,
+      "m_total_ms": 28023.843999999997,
+      "measured": 1.2270738066505684,
+      "with_prefill": 1.1688592043261448,
+      "formula": 1.2270738066505686,
+      "formula_error": 2.220446049250313e-16,
+      "component_formula": 1.2275255508934981
+    },
+    {
+      "prompt": 7,
+      "class": "summary",
+      "p_decode_ms": 27177.503,
+      "m_decode_ms": 20942.16,
+      "p_total_ms": 33756.959,
+      "m_total_ms": 27651.608,
+      "measured": 1.2977411594601513,
+      "with_prefill": 1.2207955139534743,
+      "formula": 1.2977411594601511,
+      "formula_error": 2.220446049250313e-16,
+      "component_formula": 1.2982523478409245
+    },
+    {
+      "prompt": 8,
+      "class": "summary",
+      "p_decode_ms": 26907.039,
+      "m_decode_ms": 22467.908,
+      "p_total_ms": 33491.593,
+      "m_total_ms": 29172.875,
+      "measured": 1.197576516692164,
+      "with_prefill": 1.1480388203082488,
+      "formula": 1.197576516692164,
+      "formula_error": 0.0,
+      "component_formula": 1.1980088424652044
+    },
+    {
+      "prompt": 9,
+      "class": "chat",
+      "p_decode_ms": 40043.768,
+      "m_decode_ms": 36229.376,
+      "p_total_ms": 46312.481999999996,
+      "m_total_ms": 42607.376,
+      "measured": 1.1052845072462745,
+      "with_prefill": 1.0869592626403466,
+      "formula": 1.1052845072462743,
+      "formula_error": 2.220446049250313e-16,
+      "component_formula": 1.1056966404122477
+    },
+    {
+      "prompt": 10,
+      "class": "chat",
+      "p_decode_ms": 36890.077,
+      "m_decode_ms": 30687.417,
+      "p_total_ms": 43153.484,
+      "m_total_ms": 37060.579,
+      "measured": 1.2021238868035062,
+      "with_prefill": 1.1644039344339439,
+      "formula": 1.2021238868035065,
+      "formula_error": 2.220446049250313e-16,
+      "component_formula": 1.2025802317216339
+    },
+    {
+      "prompt": 11,
+      "class": "chat",
+      "p_decode_ms": 39626.207,
+      "m_decode_ms": 44098.799,
+      "p_total_ms": 45851.167,
+      "m_total_ms": 50466.83,
+      "measured": 0.8985779181877493,
+      "with_prefill": 0.9085406592805612,
+      "formula": 0.8985779181877493,
+      "formula_error": 0.0,
+      "component_formula": 0.898895679330067
+    }
+  ],
+  "groups": [
+    {
+      "class": "总体",
+      "speed_samples": 12,
+      "hit_samples": 12,
+      "mean_speed": 1.3297662561461956,
+      "sum_speed": 1.2933582673684105,
+      "mean_with_prefill": 1.2545933694808344,
+      "sum_with_prefill": 1.232246443750444,
+      "words_per_round": 2.3327850877192984,
+      "offline_per_round": 2.333516182117389
+    },
+    {
+      "class": "chat",
+      "speed_samples": 3,
+      "hit_samples": 3,
+      "mean_speed": 1.0686621040791766,
+      "sum_speed": 1.0499430746628815,
+      "mean_with_prefill": 1.0533012854516173,
+      "sum_with_prefill": 1.0398229266679158,
+      "words_per_round": 1.8703125,
+      "offline_per_round": 1.8660436137071652
+    },
+    {
+      "class": "code",
+      "speed_samples": 3,
+      "hit_samples": 3,
+      "mean_speed": 1.4731967713728225,
+      "sum_speed": 1.470408748492163,
+      "mean_with_prefill": 1.3680162560553348,
+      "sum_with_prefill": 1.3676695340814813,
+      "words_per_round": 2.6634615384615383,
+      "offline_per_round": 2.650717703349282
+    },
+    {
+      "class": "math",
+      "speed_samples": 3,
+      "hit_samples": 3,
+      "mean_speed": 1.5364089881984888,
+      "sum_speed": 1.5366852224074021,
+      "mean_with_prefill": 1.4178247568870967,
+      "sum_with_prefill": 1.4181462228797583,
+      "words_per_round": 2.803970223325062,
+      "offline_per_round": 2.8129675810473818
+    },
+    {
+      "class": "summary",
+      "speed_samples": 3,
+      "hit_samples": 3,
+      "mean_speed": 1.2407971609342945,
+      "sum_speed": 1.2396908988877884,
+      "mean_with_prefill": 1.1792311795292894,
+      "sum_with_prefill": 1.1786264212375104,
+      "words_per_round": 2.2465753424657535,
+      "offline_per_round": 2.265193370165746
+    }
+  ],
+  "hits": [
+    {
+      "prompt": 0,
+      "class": "code",
+      "steps": 401,
+      "rounds": 147,
+      "reference": {
+        "tokens": 401,
+        "rounds": 146
+      }
+    },
+    {
+      "prompt": 1,
+      "class": "code",
+      "steps": 399,
+      "rounds": 156,
+      "reference": {
+        "tokens": 399,
+        "rounds": 157
+      }
+    },
+    {
+      "prompt": 2,
+      "class": "code",
+      "steps": 308,
+      "rounds": 113,
+      "reference": {
+        "tokens": 308,
+        "rounds": 115
+      }
+    },
+    {
+      "prompt": 3,
+      "class": "math",
+      "steps": 351,
+      "rounds": 124,
+      "reference": {
+        "tokens": 350,
+        "rounds": 123
+      }
+    },
+    {
+      "prompt": 4,
+      "class": "math",
+      "steps": 383,
+      "rounds": 137,
+      "reference": {
+        "tokens": 382,
+        "rounds": 136
+      }
+    },
+    {
+      "prompt": 5,
+      "class": "math",
+      "steps": 396,
+      "rounds": 142,
+      "reference": {
+        "tokens": 396,
+        "rounds": 142
+      }
+    },
+    {
+      "prompt": 6,
+      "class": "summary",
+      "steps": 268,
+      "rounds": 121,
+      "reference": {
+        "tokens": 268,
+        "rounds": 121
+      }
+    },
+    {
+      "prompt": 7,
+      "class": "summary",
+      "steps": 277,
+      "rounds": 119,
+      "reference": {
+        "tokens": 277,
+        "rounds": 118
+      }
+    },
+    {
+      "prompt": 8,
+      "class": "summary",
+      "steps": 275,
+      "rounds": 125,
+      "reference": {
+        "tokens": 275,
+        "rounds": 123
+      }
+    },
+    {
+      "prompt": 9,
+      "class": "chat",
+      "steps": 411,
+      "rounds": 207,
+      "reference": {
+        "tokens": 411,
+        "rounds": 207
+      }
+    },
+    {
+      "prompt": 10,
+      "class": "chat",
+      "steps": 379,
+      "rounds": 178,
+      "reference": {
+        "tokens": 379,
+        "rounds": 179
+      }
+    },
+    {
+      "prompt": 11,
+      "class": "chat",
+      "steps": 407,
+      "rounds": 255,
+      "reference": {
+        "tokens": 408,
+        "rounds": 256
+      }
+    }
+  ],
+  "timing": [
+    {
+      "prompt": 0,
+      "rounds": 147,
+      "verify_ms": 151.93469387755104,
+      "commit_ms": 7.5455782312925175,
+      "layer_ms": 4.962,
+      "head_ms": 12.85,
+      "repair_ms": 1.3598639455782313,
+      "other_ms": 0.07380272108841268,
+      "total_ms": 178.7259387755102
+    },
+    {
+      "prompt": 1,
+      "rounds": 156,
+      "verify_ms": 148.27435897435896,
+      "commit_ms": 7.448717948717949,
+      "layer_ms": 4.94,
+      "head_ms": 12.662,
+      "repair_ms": 1.2820512820512822,
+      "other_ms": 0.06761538461537953,
+      "total_ms": 174.67474358974357
+    },
+    {
+      "prompt": 2,
+      "rounds": 113,
+      "verify_ms": 151.26814159292036,
+      "commit_ms": 7.469911504424779,
+      "layer_ms": 5.012,
+      "head_ms": 12.824,
+      "repair_ms": 1.3407079646017699,
+      "other_ms": 0.07175221238935592,
+      "total_ms": 177.98651327433626
+    },
+    {
+      "prompt": 3,
+      "rounds": 124,
+      "verify_ms": 153.88145161290322,
+      "commit_ms": 7.479032258064516,
+      "layer_ms": 4.998,
+      "head_ms": 12.866,
+      "repair_ms": 1.414516129032258,
+      "other_ms": 0.07380645161291,
+      "total_ms": 180.7128064516129
+    },
+    {
+      "prompt": 4,
+      "rounds": 137,
+      "verify_ms": 151.91678832116787,
+      "commit_ms": 7.533576642335766,
+      "layer_ms": 4.978,
+      "head_ms": 12.702,
+      "repair_ms": 1.3861313868613139,
+      "other_ms": 0.0699708029197268,
+      "total_ms": 178.58646715328467
+    },
+    {
+      "prompt": 5,
+      "rounds": 142,
+      "verify_ms": 148.51338028169016,
+      "commit_ms": 7.5302816901408445,
+      "layer_ms": 4.958,
+      "head_ms": 12.782,
+      "repair_ms": 1.4105633802816901,
+      "other_ms": 0.07311971830984021,
+      "total_ms": 175.26734507042252
+    },
+    {
+      "prompt": 6,
+      "rounds": 121,
+      "verify_ms": 150.2289256198347,
+      "commit_ms": 7.284297520661156,
+      "layer_ms": 5.016,
+      "head_ms": 12.838,
+      "repair_ms": 1.0801652892561981,
+      "other_ms": 0.06495867768595076,
+      "total_ms": 176.51234710743802
+    },
+    {
+      "prompt": 7,
+      "rounds": 119,
+      "verify_ms": 149.75210084033614,
+      "commit_ms": 7.295798319327732,
+      "layer_ms": 5.014,
+      "head_ms": 12.692,
+      "repair_ms": 1.161344537815126,
+      "other_ms": 0.06929411764707538,
+      "total_ms": 175.98453781512606
+    },
+    {
+      "prompt": 8,
+      "rounds": 125,
+      "verify_ms": 153.58960000000002,
+      "commit_ms": 7.231199999999999,
+      "layer_ms": 5.024,
+      "head_ms": 12.804,
+      "repair_ms": 1.0295999999999998,
+      "other_ms": 0.06486399999997161,
+      "total_ms": 179.74326399999998
+    },
+    {
+      "prompt": 9,
+      "rounds": 207,
+      "verify_ms": 148.9830917874396,
+      "commit_ms": 7.165217391304348,
+      "layer_ms": 5.0,
+      "head_ms": 12.896,
+      "repair_ms": 0.9115942028985506,
+      "other_ms": 0.06523671497583905,
+      "total_ms": 175.02114009661835
+    },
+    {
+      "prompt": 10,
+      "rounds": 178,
+      "verify_ms": 146.37696629213482,
+      "commit_ms": 7.213483146067416,
+      "layer_ms": 4.938,
+      "head_ms": 12.786,
+      "repair_ms": 1.0213483146067417,
+      "other_ms": 0.06542134831462931,
+      "total_ms": 172.40121910112362
+    },
+    {
+      "prompt": 11,
+      "rounds": 255,
+      "verify_ms": 147.43215686274507,
+      "commit_ms": 6.988627450980392,
+      "layer_ms": 4.976,
+      "head_ms": 12.846,
+      "repair_ms": 0.6325490196078432,
+      "other_ms": 0.06113333333334481,
+      "total_ms": 172.93646666666666
+    }
+  ],
+  "max_formula_error": 2.220446049250313e-16,
+  "max_component_error": 0.0006476073076981947,
+  "draft_agreement": {
+    "rounds": 1824,
+    "first": 1762,
+    "second": 1677,
+    "per_prompt": [
+      {
+        "prompt": 9,
+        "rounds": 207,
+        "first": 196,
+        "second": 176,
+        "conditional_second": null
+      },
+      {
+        "prompt": 0,
+        "rounds": 147,
+        "first": 147,
+        "second": 144,
+        "conditional_second": null
+      },
+      {
+        "prompt": 1,
+        "rounds": 156,
+        "first": 155,
+        "second": 145,
+        "conditional_second": null
+      },
+      {
+        "prompt": 2,
+        "rounds": 113,
+        "first": 111,
+        "second": 109,
+        "conditional_second": null
+      },
+      {
+        "prompt": 3,
+        "rounds": 124,
+        "first": 122,
+        "second": 120,
+        "conditional_second": null
+      },
+      {
+        "prompt": 4,
+        "rounds": 137,
+        "first": 135,
+        "second": 131,
+        "conditional_second": null
+      },
+      {
+        "prompt": 5,
+        "rounds": 142,
+        "first": 141,
+        "second": 138,
+        "conditional_second": null
+      },
+      {
+        "prompt": 6,
+        "rounds": 121,
+        "first": 115,
+        "second": 111,
+        "conditional_second": null
+      },
+      {
+        "prompt": 7,
+        "rounds": 119,
+        "first": 116,
+        "second": 109,
+        "conditional_second": null
+      },
+      {
+        "prompt": 8,
+        "rounds": 125,
+        "first": 119,
+        "second": 116,
+        "conditional_second": null
+      },
+      {
+        "prompt": 10,
+        "rounds": 178,
+        "first": 169,
+        "second": 159,
+        "conditional_second": null
+      },
+      {
+        "prompt": 11,
+        "rounds": 255,
+        "first": 236,
+        "second": 219,
+        "conditional_second": null
+      }
+    ]
+  },
+  "policies": [
+    {
+      "threshold": null,
+      "window": null,
+      "confidence": null,
+      "samples": 12,
+      "speedups": {
+        "总体": 1.3297662561461945,
+        "chat": 1.068662104079176,
+        "code": 1.4731967713728211,
+        "math": 1.536408988198487,
+        "summary": 1.2407971609342943
+      }
+    },
+    {
+      "threshold": 1.4,
+      "window": 32,
+      "confidence": null,
+      "samples": 12,
+      "speedups": {
+        "总体": 1.3339922459736446,
+        "chat": 1.0855660633889763,
+        "code": 1.4731967713728211,
+        "math": 1.536408988198487,
+        "summary": 1.2407971609342943
+      }
+    },
+    {
+      "threshold": 1.4,
+      "window": 64,
+      "confidence": null,
+      "samples": 12,
+      "speedups": {
+        "总体": 1.3297662561461945,
+        "chat": 1.068662104079176,
+        "code": 1.4731967713728211,
+        "math": 1.536408988198487,
+        "summary": 1.2407971609342943
+      }
+    },
+    {
+      "threshold": 1.4,
+      "window": 128,
+      "confidence": null,
+      "samples": 12,
+      "speedups": {
+        "总体": 1.3297662561461945,
+        "chat": 1.068662104079176,
+        "code": 1.4731967713728211,
+        "math": 1.536408988198487,
+        "summary": 1.2407971609342943
+      }
+    },
+    {
+      "threshold": 1.5,
+      "window": 32,
+      "confidence": null,
+      "samples": 12,
+      "speedups": {
+        "总体": 1.3369088093190025,
+        "chat": 1.0972323167704074,
+        "code": 1.4731967713728211,
+        "math": 1.536408988198487,
+        "summary": 1.2407971609342943
+      }
+    },
+    {
+      "threshold": 1.5,
+      "window": 64,
+      "confidence": null,
+      "samples": 12,
+      "speedups": {
+        "总体": 1.3341357280830168,
+        "chat": 1.0861399918264651,
+        "code": 1.4731967713728211,
+        "math": 1.536408988198487,
+        "summary": 1.2407971609342943
+      }
+    },
+    {
+      "threshold": 1.5,
+      "window": 128,
+      "confidence": null,
+      "samples": 12,
+      "speedups": {
+        "总体": 1.3297662561461945,
+        "chat": 1.068662104079176,
+        "code": 1.4731967713728211,
+        "math": 1.536408988198487,
+        "summary": 1.2407971609342943
+      }
+    },
+    {
+      "threshold": 1.6,
+      "window": 32,
+      "confidence": null,
+      "samples": 12,
+      "speedups": {
+        "总体": 1.3271527286135543,
+        "chat": 1.058207993948615,
+        "code": 1.4731967713728211,
+        "math": 1.536408988198487,
+        "summary": 1.2407971609342943
+      }
+    },
+    {
+      "threshold": 1.6,
+      "window": 64,
+      "confidence": null,
+      "samples": 12,
+      "speedups": {
+        "总体": 1.3361746664060465,
+        "chat": 1.094295745118584,
+        "code": 1.4731967713728211,
+        "math": 1.536408988198487,
+        "summary": 1.2407971609342943
+      }
+    },
+    {
+      "threshold": 1.6,
+      "window": 128,
+      "confidence": null,
+      "samples": 12,
+      "speedups": {
+        "总体": 1.3329695215813553,
+        "chat": 1.0814751658198192,
+        "code": 1.4731967713728211,
+        "math": 1.536408988198487,
+        "summary": 1.2407971609342943
+      }
+    },
+    {
+      "threshold": 1.7,
+      "window": 32,
+      "confidence": null,
+      "samples": 12,
+      "speedups": {
+        "总体": 1.316416178411093,
+        "chat": 1.0614679248349603,
+        "code": 1.4731967713728211,
+        "math": 1.536408988198487,
+        "summary": 1.194591029238104
+      }
+    },
+    {
+      "threshold": 1.7,
+      "window": 64,
+      "confidence": null,
+      "samples": 12,
+      "speedups": {
+        "总体": 1.3364782636299721,
+        "chat": 1.0955101340142859,
+        "code": 1.4731967713728211,
+        "math": 1.536408988198487,
+        "summary": 1.2407971609342943
+      }
+    },
+    {
+      "threshold": 1.7,
+      "window": 128,
+      "confidence": null,
+      "samples": 12,
+      "speedups": {
+        "总体": 1.3329695215813553,
+        "chat": 1.0814751658198192,
+        "code": 1.4731967713728211,
+        "math": 1.536408988198487,
+        "summary": 1.2407971609342943
+      }
+    },
+    {
+      "threshold": 1.8,
+      "window": 32,
+      "confidence": null,
+      "samples": 12,
+      "speedups": {
+        "总体": 1.3167015388029242,
+        "chat": 1.0614679248349603,
+        "code": 1.4731967713728211,
+        "math": 1.536408988198487,
+        "summary": 1.1957324708054282
+      }
+    },
+    {
+      "threshold": 1.8,
+      "window": 64,
+      "confidence": null,
+      "samples": 12,
+      "speedups": {
+        "总体": 1.327711022423322,
+        "chat": 1.0604411691876854,
+        "code": 1.4731967713728211,
+        "math": 1.536408988198487,
+        "summary": 1.2407971609342943
+      }
+    },
+    {
+      "threshold": 1.8,
+      "window": 128,
+      "confidence": null,
+      "samples": 12,
+      "speedups": {
+        "总体": 1.3329695215813553,
+        "chat": 1.0814751658198192,
+        "code": 1.4731967713728211,
+        "math": 1.536408988198487,
+        "summary": 1.2407971609342943
+      }
+    },
+    {
+      "threshold": null,
+      "window": null,
+      "confidence": 0.3,
+      "samples": 12,
+      "speedups": {
+        "总体": 1.333814737661401,
+        "chat": 1.0769565964384764,
+        "code": 1.4731967713728211,
+        "math": 1.5379152661906743,
+        "summary": 1.2471903166436322
+      }
+    },
+    {
+      "threshold": null,
+      "window": null,
+      "confidence": 0.4,
+      "samples": 12,
+      "speedups": {
+        "总体": 1.3379528755150443,
+        "chat": 1.0872093859214904,
+        "code": 1.4705215178820683,
+        "math": 1.5393994801010848,
+        "summary": 1.2546811181555333
+      }
+    },
+    {
+      "threshold": null,
+      "window": null,
+      "confidence": 0.5,
+      "samples": 12,
+      "speedups": {
+        "总体": 1.3415251899406035,
+        "chat": 1.1080711276762383,
+        "code": 1.4705788186518787,
+        "math": 1.530229349703286,
+        "summary": 1.2572214637310113
+      }
+    },
+    {
+      "threshold": null,
+      "window": null,
+      "confidence": 0.6,
+      "samples": 12,
+      "speedups": {
+        "总体": 1.342586176568647,
+        "chat": 1.1243072211696463,
+        "code": 1.4577163920501022,
+        "math": 1.5228955391707166,
+        "summary": 1.265425553884123
+      }
+    },
+    {
+      "threshold": null,
+      "window": null,
+      "confidence": 0.7,
+      "samples": 12,
+      "speedups": {
+        "总体": 1.3331084893921885,
+        "chat": 1.1274672127771745,
+        "code": 1.438824099504298,
+        "math": 1.5111738700264674,
+        "summary": 1.2549687752608139
+      }
+    },
+    {
+      "threshold": null,
+      "window": null,
+      "confidence": 0.8,
+      "samples": 12,
+      "speedups": {
+        "总体": 1.3197714918358732,
+        "chat": 1.131834789061954,
+        "code": 1.4293371834766901,
+        "math": 1.4972960214893405,
+        "summary": 1.220617973315508
+      }
+    },
+    {
+      "threshold": null,
+      "window": null,
+      "confidence": 0.9,
+      "samples": 12,
+      "speedups": {
+        "总体": 1.300332163794595,
+        "chat": 1.115231510228942,
+        "code": 1.4134381330969514,
+        "math": 1.4705472566071216,
+        "summary": 1.202111755245365
+      }
+    }
+  ],
+  "best_combined": {
+    "threshold": 1.8,
+    "window": 32,
+    "confidence": 0.6,
+    "samples": 12,
+    "speedups": {
+      "总体": 1.3439099031529331,
+      "chat": 1.129602127506791,
+      "code": 1.4577163920501022,
+      "math": 1.5228955391707166,
+      "summary": 1.265425553884123
+    }
+  },
+  "minimum_kib": 1263428,
+  "attempts": [
+    {
+      "case": "p-9",
+      "directory": "p-9",
+      "started_at": "2026-12-29T22:14:34+08:00",
+      "ended_at": "2026-12-29T22:15:58+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "2.18 2.10 2.10 1/507 532093",
+        "after": "5.97 3.31 2.52 1/513 532471"
+      },
+      "minimum_kib": 1808508,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30157396,
+      "free_kib": 106672,
+      "cached_kib": 1816128,
+      "anon_pages_kib": 30400380
+    },
+    {
+      "case": "m-9",
+      "directory": "m-9",
+      "started_at": "2026-12-29T22:16:08+08:00",
+      "ended_at": "2026-12-29T22:17:28+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "5.51 3.30 2.53 1/514 532516",
+        "after": "6.75 4.15 2.89 1/517 532888"
+      },
+      "minimum_kib": 1290196,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30688288,
+      "free_kib": 96700,
+      "cached_kib": 1307644,
+      "anon_pages_kib": 30909560
+    },
+    {
+      "case": "l-9",
+      "directory": "l-9",
+      "started_at": "2026-12-29T22:17:38+08:00",
+      "ended_at": "2026-12-29T22:18:59+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "6.10 4.10 2.89 1/519 532934",
+        "after": "7.60 4.92 3.27 1/513 533299"
+      },
+      "minimum_kib": 1297624,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30689284,
+      "free_kib": 79744,
+      "cached_kib": 1331896,
+      "anon_pages_kib": 30909656
+    },
+    {
+      "case": "p-0",
+      "directory": "p-0",
+      "started_at": "2026-12-29T22:19:09+08:00",
+      "ended_at": "2026-12-29T22:20:31+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "6.74 4.83 3.26 1/521 533351",
+        "after": "7.56 5.41 3.58 1/522 533720"
+      },
+      "minimum_kib": 1807896,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30127504,
+      "free_kib": 83216,
+      "cached_kib": 1838116,
+      "anon_pages_kib": 30400916
+    },
+    {
+      "case": "m-0",
+      "directory": "m-0",
+      "started_at": "2026-12-29T22:20:41+08:00",
+      "ended_at": "2026-12-29T22:21:52+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "6.70 5.29 3.57 1/523 533767",
+        "after": "6.77 5.50 3.75 1/519 534091"
+      },
+      "minimum_kib": 1281956,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30650312,
+      "free_kib": 87052,
+      "cached_kib": 1307328,
+      "anon_pages_kib": 30910020
+    },
+    {
+      "case": "l-0",
+      "directory": "l-0",
+      "started_at": "2026-12-29T22:22:02+08:00",
+      "ended_at": "2026-12-29T22:23:14+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "6.04 5.39 3.74 1/520 534136",
+        "after": "6.36 5.55 3.91 1/520 534461"
+      },
+      "minimum_kib": 1291076,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30648740,
+      "free_kib": 79112,
+      "cached_kib": 1324092,
+      "anon_pages_kib": 30910088
+    },
+    {
+      "case": "p-1",
+      "directory": "p-1",
+      "started_at": "2026-12-29T22:23:24+08:00",
+      "ended_at": "2026-12-29T22:24:45+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "5.69 5.43 3.89 1/520 534505",
+        "after": "7.19 5.84 4.16 1/514 534879"
+      },
+      "minimum_kib": 1804440,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30152244,
+      "free_kib": 89396,
+      "cached_kib": 1825920,
+      "anon_pages_kib": 30401128
+    },
+    {
+      "case": "m-1",
+      "directory": "m-1",
+      "started_at": "2026-12-29T22:24:55+08:00",
+      "ended_at": "2026-12-29T22:26:06+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "6.39 5.71 4.13 1/518 534929",
+        "after": "6.97 5.92 4.31 1/517 535250"
+      },
+      "minimum_kib": 1296992,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30668416,
+      "free_kib": 110768,
+      "cached_kib": 1296820,
+      "anon_pages_kib": 30910276
+    },
+    {
+      "case": "l-1",
+      "directory": "l-1",
+      "started_at": "2026-12-29T22:26:16+08:00",
+      "ended_at": "2026-12-29T22:27:30+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "6.20 5.79 4.29 1/517 535297",
+        "after": "7.22 6.08 4.50 1/519 535635"
+      },
+      "minimum_kib": 1277348,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30642600,
+      "free_kib": 87244,
+      "cached_kib": 1300588,
+      "anon_pages_kib": 30910268
+    },
+    {
+      "case": "p-2",
+      "directory": "p-2",
+      "started_at": "2026-12-29T22:27:40+08:00",
+      "ended_at": "2026-12-29T22:28:52+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "6.41 5.95 4.47 1/522 535682",
+        "after": "6.97 6.12 4.63 1/520 536015"
+      },
+      "minimum_kib": 1776008,
+      "min_memory_phase": "load/prefill",
+      "vmrss_kib": 30126576,
+      "free_kib": 77480,
+      "cached_kib": 1808644,
+      "anon_pages_kib": 30401536
+    },
+    {
+      "case": "m-2",
+      "directory": "m-2",
+      "started_at": "2026-12-29T22:29:02+08:00",
+      "ended_at": "2026-12-29T22:30:06+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "6.21 5.98 4.60 1/521 536060",
+        "after": "6.33 5.97 4.68 1/518 536360"
+      },
+      "minimum_kib": 1291704,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30669296,
+      "free_kib": 101820,
+      "cached_kib": 1298756,
+      "anon_pages_kib": 30910256
+    },
+    {
+      "case": "l-2",
+      "directory": "l-2",
+      "started_at": "2026-12-29T22:30:16+08:00",
+      "ended_at": "2026-12-29T22:31:21+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "5.67 5.84 4.65 1/519 536407",
+        "after": "6.51 5.97 4.77 1/519 536710"
+      },
+      "minimum_kib": 1282424,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30652708,
+      "free_kib": 81364,
+      "cached_kib": 1309816,
+      "anon_pages_kib": 30910220
+    },
+    {
+      "case": "p-3",
+      "directory": "p-3",
+      "started_at": "2026-12-29T22:31:31+08:00",
+      "ended_at": "2026-12-29T22:32:49+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "5.82 5.84 4.74 1/521 536756",
+        "after": "6.58 6.02 4.89 1/517 537109"
+      },
+      "minimum_kib": 1785712,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30130740,
+      "free_kib": 83284,
+      "cached_kib": 1810596,
+      "anon_pages_kib": 30401128
+    },
+    {
+      "case": "m-3",
+      "directory": "m-3",
+      "started_at": "2026-12-29T22:32:59+08:00",
+      "ended_at": "2026-12-29T22:34:05+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "5.87 5.88 4.86 1/519 537156",
+        "after": "6.68 6.02 4.97 1/521 537460"
+      },
+      "minimum_kib": 1282448,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30643744,
+      "free_kib": 85484,
+      "cached_kib": 1304764,
+      "anon_pages_kib": 30909468
+    },
+    {
+      "case": "l-3",
+      "directory": "l-3",
+      "started_at": "2026-12-29T22:34:15+08:00",
+      "ended_at": "2026-12-29T22:35:22+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "5.96 5.89 4.94 1/523 537508",
+        "after": "6.68 6.03 5.04 1/521 537813"
+      },
+      "minimum_kib": 1270580,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30641640,
+      "free_kib": 98080,
+      "cached_kib": 1280100,
+      "anon_pages_kib": 30909676
+    },
+    {
+      "case": "p-4",
+      "directory": "p-4",
+      "started_at": "2026-12-29T22:35:32+08:00",
+      "ended_at": "2026-12-29T22:36:52+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "6.03 5.91 5.02 1/521 537857",
+        "after": "7.26 6.21 5.18 1/519 538224"
+      },
+      "minimum_kib": 1801608,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30144568,
+      "free_kib": 68456,
+      "cached_kib": 1839860,
+      "anon_pages_kib": 30400732
+    },
+    {
+      "case": "m-4",
+      "directory": "m-4",
+      "started_at": "2026-12-29T22:37:02+08:00",
+      "ended_at": "2026-12-29T22:38:11+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "6.45 6.07 5.15 1/518 538271",
+        "after": "6.96 6.20 5.26 1/523 538586"
+      },
+      "minimum_kib": 1291656,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30651780,
+      "free_kib": 68016,
+      "cached_kib": 1330224,
+      "anon_pages_kib": 30909896
+    },
+    {
+      "case": "l-4",
+      "directory": "l-4",
+      "started_at": "2026-12-29T22:38:21+08:00",
+      "ended_at": "2026-12-29T22:39:30+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "6.20 6.06 5.22 1/522 538632",
+        "after": "6.75 6.15 5.31 1/519 538952"
+      },
+      "minimum_kib": 1289120,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30647060,
+      "free_kib": 76016,
+      "cached_kib": 1319612,
+      "anon_pages_kib": 30910120
+    },
+    {
+      "case": "p-5",
+      "directory": "p-5",
+      "started_at": "2026-12-29T22:39:40+08:00",
+      "ended_at": "2026-12-29T22:41:01+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "6.02 6.02 5.27 2/523 539001",
+        "after": "7.31 6.31 5.43 1/525 539374"
+      },
+      "minimum_kib": 1792672,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30131544,
+      "free_kib": 90220,
+      "cached_kib": 1808424,
+      "anon_pages_kib": 30401152
+    },
+    {
+      "case": "m-5",
+      "directory": "m-5",
+      "started_at": "2026-12-29T22:41:11+08:00",
+      "ended_at": "2026-12-29T22:42:19+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "6.50 6.17 5.39 1/525 539419",
+        "after": "6.57 6.19 5.45 1/521 539722"
+      },
+      "minimum_kib": 1277320,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30641408,
+      "free_kib": 86368,
+      "cached_kib": 1296480,
+      "anon_pages_kib": 30910160
+    },
+    {
+      "case": "l-5",
+      "directory": "l-5",
+      "started_at": "2026-12-29T22:42:29+08:00",
+      "ended_at": "2026-12-29T22:43:40+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "5.86 6.05 5.41 1/519 539766",
+        "after": "6.74 6.17 5.49 1/523 540093"
+      },
+      "minimum_kib": 1288628,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30650116,
+      "free_kib": 101332,
+      "cached_kib": 1292648,
+      "anon_pages_kib": 30910184
+    },
+    {
+      "case": "p-6",
+      "directory": "p-6",
+      "started_at": "2026-12-29T22:43:50+08:00",
+      "ended_at": "2026-12-29T22:44:59+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "6.09 6.05 5.46 1/526 540144",
+        "after": "6.26 6.06 5.50 1/521 540464"
+      },
+      "minimum_kib": 1792560,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30142400,
+      "free_kib": 85172,
+      "cached_kib": 1812068,
+      "anon_pages_kib": 30401204
+    },
+    {
+      "case": "m-6",
+      "directory": "m-6",
+      "started_at": "2026-12-29T22:45:09+08:00",
+      "ended_at": "2026-12-29T22:46:14+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "5.61 5.93 5.46 1/523 540510",
+        "after": "5.94 5.92 5.49 1/520 540815"
+      },
+      "minimum_kib": 1282592,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30677620,
+      "free_kib": 97952,
+      "cached_kib": 1288484,
+      "anon_pages_kib": 30910524
+    },
+    {
+      "case": "l-6",
+      "directory": "l-6",
+      "started_at": "2026-12-29T22:46:24+08:00",
+      "ended_at": "2026-12-29T22:47:33+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "5.34 5.79 5.45 1/523 540863",
+        "after": "6.53 5.97 5.53 1/524 541170"
+      },
+      "minimum_kib": 1285668,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30679508,
+      "free_kib": 96908,
+      "cached_kib": 1292364,
+      "anon_pages_kib": 30910536
+    },
+    {
+      "case": "p-7",
+      "directory": "p-7",
+      "started_at": "2026-12-29T22:47:43+08:00",
+      "ended_at": "2026-12-29T22:48:53+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "5.83 5.83 5.49 1/525 541219",
+        "after": "6.89 6.05 5.58 1/517 541596"
+      },
+      "minimum_kib": 1790108,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30147600,
+      "free_kib": 82212,
+      "cached_kib": 1811096,
+      "anon_pages_kib": 30401560
+    },
+    {
+      "case": "m-7",
+      "directory": "m-7",
+      "started_at": "2026-12-29T22:49:03+08:00",
+      "ended_at": "2026-12-29T22:50:08+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "6.14 5.91 5.54 1/518 541641",
+        "after": "6.36 5.93 5.57 1/517 541942"
+      },
+      "minimum_kib": 1278612,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30676844,
+      "free_kib": 88380,
+      "cached_kib": 1292956,
+      "anon_pages_kib": 30910280
+    },
+    {
+      "case": "l-7",
+      "directory": "l-7",
+      "started_at": "2026-12-29T22:50:18+08:00",
+      "ended_at": "2026-12-29T22:51:25+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "5.77 5.81 5.53 1/519 541990",
+        "after": "5.94 5.78 5.54 1/516 542297"
+      },
+      "minimum_kib": 1272052,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30661828,
+      "free_kib": 77220,
+      "cached_kib": 1297356,
+      "anon_pages_kib": 30910304
+    },
+    {
+      "case": "p-8",
+      "directory": "p-8",
+      "started_at": "2026-12-29T22:51:35+08:00",
+      "ended_at": "2026-12-29T22:52:45+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "5.34 5.66 5.50 1/516 542344",
+        "after": "6.80 5.93 5.60 1/517 542673"
+      },
+      "minimum_kib": 1769796,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30137272,
+      "free_kib": 105308,
+      "cached_kib": 1766968,
+      "anon_pages_kib": 30401124
+    },
+    {
+      "case": "m-8",
+      "directory": "m-8",
+      "started_at": "2026-12-29T22:52:55+08:00",
+      "ended_at": "2026-12-29T22:54:02+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "6.06 5.80 5.56 1/518 542718",
+        "after": "6.78 5.97 5.63 1/517 543019"
+      },
+      "minimum_kib": 1276564,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30667420,
+      "free_kib": 84604,
+      "cached_kib": 1293612,
+      "anon_pages_kib": 30910140
+    },
+    {
+      "case": "l-8",
+      "directory": "l-8",
+      "started_at": "2026-12-29T22:54:12+08:00",
+      "ended_at": "2026-12-29T22:55:20+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "6.05 5.84 5.59 1/518 543064",
+        "after": "6.33 5.91 5.62 1/515 543368"
+      },
+      "minimum_kib": 1278424,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30679680,
+      "free_kib": 95564,
+      "cached_kib": 1284300,
+      "anon_pages_kib": 30910272
+    },
+    {
+      "case": "p-10",
+      "directory": "p-10",
+      "started_at": "2026-12-29T22:55:30+08:00",
+      "ended_at": "2026-12-29T22:56:49+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "5.89 5.83 5.60 1/516 543413",
+        "after": "7.11 6.09 5.70 1/514 543779"
+      },
+      "minimum_kib": 1791376,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30157052,
+      "free_kib": 92928,
+      "cached_kib": 1798972,
+      "anon_pages_kib": 30401896
+    },
+    {
+      "case": "m-10",
+      "directory": "m-10",
+      "started_at": "2026-12-29T22:56:59+08:00",
+      "ended_at": "2026-12-29T22:58:13+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "6.32 5.96 5.66 1/515 543825",
+        "after": "6.99 6.12 5.74 1/515 544173"
+      },
+      "minimum_kib": 1278732,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30683132,
+      "free_kib": 72552,
+      "cached_kib": 1306332,
+      "anon_pages_kib": 30910560
+    },
+    {
+      "case": "l-10",
+      "directory": "l-10",
+      "started_at": "2026-12-29T22:58:23+08:00",
+      "ended_at": "2026-12-29T22:59:41+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "6.22 5.99 5.70 1/516 544219",
+        "after": "6.89 6.13 5.76 1/514 544563"
+      },
+      "minimum_kib": 1278728,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30680192,
+      "free_kib": 74300,
+      "cached_kib": 1304420,
+      "anon_pages_kib": 30910868
+    },
+    {
+      "case": "p-11",
+      "directory": "p-11",
+      "started_at": "2026-12-29T22:59:51+08:00",
+      "ended_at": "2026-12-29T23:01:13+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "6.13 5.99 5.72 1/517 544612",
+        "after": "7.50 6.35 5.86 1/518 544984"
+      },
+      "minimum_kib": 1782728,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30130060,
+      "free_kib": 77492,
+      "cached_kib": 1804868,
+      "anon_pages_kib": 30401292
+    },
+    {
+      "case": "m-11",
+      "directory": "m-11",
+      "started_at": "2026-12-29T23:01:23+08:00",
+      "ended_at": "2026-12-29T23:02:50+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "6.73 6.23 5.82 1/520 545030",
+        "after": "7.42 6.49 5.95 1/519 545418"
+      },
+      "minimum_kib": 1268792,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30713776,
+      "free_kib": 82380,
+      "cached_kib": 1284676,
+      "anon_pages_kib": 30910780
+    },
+    {
+      "case": "l-11",
+      "directory": "l-11",
+      "started_at": "2026-12-29T23:03:00+08:00",
+      "ended_at": "2026-12-29T23:04:29+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "6.58 6.34 5.90 1/518 545462",
+        "after": "7.56 6.59 6.02 1/517 545867"
+      },
+      "minimum_kib": 1271240,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30715672,
+      "free_kib": 99352,
+      "cached_kib": 1270112,
+      "anon_pages_kib": 30910880
+    },
+    {
+      "case": "f-plain-6",
+      "directory": "f-plain-6",
+      "started_at": "2026-12-29T23:04:39+08:00",
+      "ended_at": "2026-12-29T23:05:54+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "6.70 6.44 5.98 1/518 545912",
+        "after": "6.95 6.45 6.01 1/511 546237"
+      },
+      "minimum_kib": 1777792,
+      "min_memory_phase": "prefill",
+      "vmrss_kib": 30132284,
+      "free_kib": 96088,
+      "cached_kib": 1779684,
+      "anon_pages_kib": 30401860
+    },
+    {
+      "case": "f-mtp-6",
+      "directory": "f-mtp-6",
+      "started_at": "2026-12-29T23:06:04+08:00",
+      "ended_at": "2026-12-29T23:07:17+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "6.34 6.34 5.98 1/514 546284",
+        "after": "6.98 6.41 6.02 1/515 546633"
+      },
+      "minimum_kib": 1270404,
+      "min_memory_phase": "prefill",
+      "vmrss_kib": 30641628,
+      "free_kib": 111804,
+      "cached_kib": 1256420,
+      "anon_pages_kib": 30911296
+    },
+    {
+      "case": "e-plain-0",
+      "directory": "e-plain-0",
+      "started_at": "2026-12-29T23:07:27+08:00",
+      "ended_at": "2026-12-29T23:09:09+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "6.21 6.27 5.98 1/521 546683",
+        "after": "8.15 6.78 6.18 1/521 547132"
+      },
+      "minimum_kib": 1778076,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30163900,
+      "free_kib": 83728,
+      "cached_kib": 1791664,
+      "anon_pages_kib": 30406052
+    },
+    {
+      "case": "e-mtp-0",
+      "directory": "e-mtp-0",
+      "started_at": "2026-12-29T23:09:19+08:00",
+      "ended_at": "2026-12-29T23:10:51+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "7.20 6.62 6.13 1/524 547181",
+        "after": "7.30 6.64 6.18 1/525 547592"
+      },
+      "minimum_kib": 1269620,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30681980,
+      "free_kib": 95012,
+      "cached_kib": 1271572,
+      "anon_pages_kib": 30915144
+    },
+    {
+      "case": "e-plain-9",
+      "directory": "e-plain-9",
+      "started_at": "2026-12-29T23:11:01+08:00",
+      "ended_at": "2026-12-29T23:12:44+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "6.48 6.49 6.13 1/525 547636",
+        "after": "8.14 6.91 6.31 1/510 548083"
+      },
+      "minimum_kib": 1778396,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30165984,
+      "free_kib": 76620,
+      "cached_kib": 1798092,
+      "anon_pages_kib": 30406968
+    },
+    {
+      "case": "e-mtp-9",
+      "directory": "e-mtp-9",
+      "started_at": "2026-12-29T23:12:54+08:00",
+      "ended_at": "2026-12-29T23:14:37+08:00",
+      "exit_code": 0,
+      "loads": {
+        "before": "7.19 6.74 6.26 1/513 548130",
+        "after": "7.52 6.87 6.35 1/513 548593"
+      },
+      "minimum_kib": 1263428,
+      "min_memory_phase": "decode",
+      "vmrss_kib": 30703068,
+      "free_kib": 76616,
+      "cached_kib": 1282580,
+      "anon_pages_kib": 30915976
+    }
+  ]
+}
