@@ -99,7 +99,14 @@ prompt and sampling options with `--draft-tokens 0 --stream-jsonl`.
 `BUDDY_QWEN4_TIMING=1` prints speculation statistics on stderr, including
 during JSON Lines runs. For MTP runs it also reports average MTP layer and
 LM head time per draft, total K/V repair time and total MTP prompt
-prefill time.
+prefill time. The MTP-enabled runner also reports elapsed prefill and
+decode time for plain runs.
+
+For measurements, set `BUDDY_QWEN4_DRAFT_LOG=/path/to/drafts.csv` to save
+each MTP round after generation, including the position, confirmed token,
+draft IDs, retained rows and each draft's softmax probability over the
+LM head prefix. Set `BUDDY_QWEN4_MIN_TOKENS_PER_ROUND=0` to disable
+automatic switch-off. The default threshold is 1.8 tokens per round.
 
 ## How it works
 

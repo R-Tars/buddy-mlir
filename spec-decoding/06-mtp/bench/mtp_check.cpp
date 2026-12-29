@@ -347,6 +347,16 @@ int main(int argc, char **argv) {
                                  std::to_string(length));
       std::cout << "prompt " << length << " generation identical\n";
     }
+    MtpDrafter logged(*target, true);
+    SpeculativeSession loggedSession(*target, logged, 0);
+    auto loggedIds = generate(loggedSession, 19, 25);
+    if (!std::equal(loggedIds.begin(), loggedIds.end(), baseline[2].begin()))
+      throw std::runtime_error("draft logging changed the generated tokens");
+    logged.writeDraftLog(file("draft-log.csv").c_str(),
+                         loggedSession.stats().accepted);
+    std::ofstream loggedOutput(file("draft-log-check.ids"));
+    for (int id : loggedIds)
+      loggedOutput << id << ' ';
   } catch (const std::exception &e) {
     std::cerr << e.what() << '\n';
     return 1;

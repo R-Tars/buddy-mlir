@@ -3,6 +3,7 @@
 
 """Compile and check an MTP session, including an intentionally broken repair."""
 
+import csv
 import json
 import os
 import shlex
@@ -195,6 +196,26 @@ def main():
     with TemporaryDirectory() as tmp:
         checkpoint, output, abi = build_fixture(Path(tmp), buddy_opt, omp_dir)
         check_session(output, buddy_opt.parent.parent, abi)
+        ids = [
+            int(token)
+            for token in (output / "draft-log-check.ids").read_text().split()
+        ]
+        position = 0
+        with (output / "draft-log.csv").open() as file:
+            for row in csv.DictReader(file):
+                assert int(row["position"]) == 19 + position
+                assert int(row["confirmed"]) == ids[position]
+                count = int(row["rows"])
+                assert 1 <= count <= 3
+                for index in (1, 2):
+                    draft = int(row[f"draft{index}"])
+                    assert 0 <= draft < 512
+                    assert 0 < float(row[f"confidence{index}"]) <= 1
+                    if index < count:
+                        assert draft == ids[position + index]
+                position += count
+        assert position == len(ids) == 25
+        print("Buffered draft log covers every consumed token")
         result = compare(checkpoint, output / "drafts.bin", output, 4)
         print(
             f"Runtime draft IDs matching PyTorch: {result['matches']}/{result['drafts']}"
@@ -212,6 +233,7 @@ if __name__ == "__main__":
 # CHECK: replay commits of 1, 2 and 3 rows preserved every repaired K/V bit
 # CHECK: prompt 149 generation identical
 # CHECK: prompt 151 generation identical
+# CHECK: Buffered draft log covers every consumed token
 # CHECK: Runtime draft IDs matching PyTorch:
 # CHECK: MTP repair differs from one-row draft KV
 # CHECK: MTP session passed output, prefill, repair and draft checks

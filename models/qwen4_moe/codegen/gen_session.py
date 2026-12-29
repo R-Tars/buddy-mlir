@@ -578,14 +578,29 @@ _MTP_DRAFTER = """
 /// Draft with the Qwen4 MTP layer attached to the target session.
 class MtpDrafter final : public Drafter {
 public:
-  explicit MtpDrafter(ModelSession &target) : target_(target) {}
+  explicit MtpDrafter(ModelSession &target, bool logDrafts = false)
+      : target_(target), logDrafts_(logDrafts) {}
   void reset() override;
   void prefill(Text<size_t, 2> &prompt) override;
   void accept(int rows) override;
   std::vector<int> draft(int token, int n) override;
+  void writeDraftLog(const char *path, long acceptedDrafts) const;
 
 private:
+  struct DraftGuess {
+    int token = -1;
+    double confidence = 0;
+  };
+  struct DraftRound {
+    int position = 0;
+    int confirmed = 0;
+    int rows = 0;
+    DraftGuess guesses[BUDDY_QWEN4_MOE_VERIFY_ROWS - 1];
+  };
+
   ModelSession &target_;
+  bool logDrafts_;
+  std::vector<DraftRound> rounds_;
 };
 """
 
@@ -683,6 +698,8 @@ void MtpDrafter::reset() {
 void MtpDrafter::prefill(Text<size_t, 2> &) {
   // The target fills the MTP cache while its prompt hidden states are live.
   (void)target_.draftTargetHidden();
+  if (logDrafts_)
+    rounds_.clear();
 }
 
 std::vector<int> MtpDrafter::draft(int token, int n) {
@@ -693,9 +710,19 @@ std::vector<int> MtpDrafter::draft(int token, int n) {
   const float *hidden = target_.draftTargetHidden();
   std::vector<int> tokens;
   tokens.reserve(n);
+  DraftRound *round = nullptr;
+  if (logDrafts_) {
+    rounds_.emplace_back();
+    round = &rounds_.back();
+    round->position = target_.position();
+    round->confirmed = token;
+  }
   for (int i = 0; i < n; ++i) {
     impl.mtp->row(0, target_.position() - 1 + i, hidden, impl.embedding(token));
-    token = impl.runMtp(MtpPhase::Draft, 1);
+    double *confidence = round ? &round->guesses[i].confidence : nullptr;
+    token = impl.runMtp(MtpPhase::Draft, 1, false, confidence);
+    if (round)
+      round->guesses[i].token = token;
     hidden = impl.mtp->draftHidden.data;
     tokens.push_back(token);
   }
@@ -707,6 +734,8 @@ void MtpDrafter::accept(int rows) {
   if (!impl.mtp || impl.verifyPending || rows <= 0 || rows > kVerifyRows ||
       rows > target_.position())
     throw std::logic_error("[Qwen4] MTP accept must follow a target commit");
+  if (logDrafts_ && (rounds_.empty() || rounds_.back().rows))
+    throw std::logic_error("[Qwen4] MTP draft log has no open round");
   // Read all the required verify results before the draft graph resets the
   // arena. history_ contains the verified tokens retained by commit().
   const int start = target_.position() - rows;
@@ -716,6 +745,41 @@ void MtpDrafter::accept(int rows) {
                   impl.embedding(target_.history_[start + i + 1]));
   if (rows > 1)
     impl.runMtp(MtpPhase::Repair, rows - 1);
+  if (logDrafts_)
+    rounds_.back().rows = rows;
+}
+
+void MtpDrafter::writeDraftLog(const char *path, long acceptedDrafts) const {
+  std::ofstream output(path);
+  if (!output)
+    throw std::runtime_error(std::string("[Qwen4] cannot open draft log: ") + path);
+  output.exceptions(std::ios::failbit | std::ios::badbit);
+  output << "position,confirmed";
+  for (int i = 1; i < kVerifyRows; ++i)
+    output << ",draft" << i;
+  output << ",rows";
+  for (int i = 1; i < kVerifyRows; ++i)
+    output << ",confidence" << i;
+  output << '\n' << std::setprecision(9);
+
+  for (const auto &round : rounds_) {
+    // Generation can stop with an open verification round. Its accepted
+    // drafts are included in the session's total even without a commit.
+    const long rows = round.rows ? round.rows : acceptedDrafts + 1;
+    if (rows < 1 || rows > kVerifyRows)
+      throw std::logic_error("[Qwen4] invalid committed rows in MTP draft log");
+    output << round.position << ',' << round.confirmed;
+    for (const auto &guess : round.guesses)
+      output << ',' << guess.token;
+    output << ',' << rows;
+    for (const auto &guess : round.guesses)
+      output << ',' << guess.confidence;
+    output << '\n';
+    acceptedDrafts -= rows - 1;
+  }
+  if (acceptedDrafts != 0)
+    throw std::logic_error("[Qwen4] MTP draft log disagrees with session stats");
+  output.close();
 }
 
 """
@@ -727,7 +791,8 @@ _MTP_MEMBER_METHODS = r"""
     return f32.data + kMtpEmbeddingOffset + size_t(token) * kMtpWidth;
   }
 
-  int runMtp(MtpPhase phase, int live, bool promptTail = false) {
+  int runMtp(MtpPhase phase, int live, bool promptTail = false,
+             double *confidence = nullptr) {
     auto &draft = *mtp;
     const int rows = phase == MtpPhase::Prefill ? kChunk
                     : phase == MtpPhase::Repair ? kVerifyRows - 1 : 1;
@@ -757,6 +822,13 @@ _MTP_MEMBER_METHODS = r"""
       const int token = std::max_element(first, first + kMtpVocab) - first;
       timer.lap(timing.mtpHeadNs);
       ++timing.mtpDrafts;
+      if (confidence) {
+        const double maximum = first[token];
+        double total = 0;
+        for (int i = 0; i < kMtpVocab; ++i)
+          total += std::exp(first[i] - maximum);
+        *confidence = 1.0 / total;
+      }
       return token;
     }
     if (phase == MtpPhase::Prefill) {
@@ -941,6 +1013,15 @@ def gen(config: dict, abi: dict, ngram: dict) -> tuple[str, str]:
             1,
         )
     if mtp:
+        top = top.replace(
+            "#include <chrono>\n",
+            "#include <chrono>\n#include <cmath>\n",
+            1,
+        ).replace(
+            "#include <fstream>\n",
+            "#include <fstream>\n#include <iomanip>\n",
+            1,
+        )
         top = top.replace(
             "  ~Timing() {\n",
             "  long long mtpLayerNs = 0, mtpHeadNs = 0, mtpRepairNs = 0, mtpPrefillNs = 0;\n"

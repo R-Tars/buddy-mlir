@@ -40,6 +40,7 @@
 using buddy::Text;
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -95,6 +96,18 @@ std::vector<std::string> mtpWeightPaths(std::vector<std::string> paths) {
   const std::filesystem::path dir(directory);
   return {(dir / "mtp-w4g32-f32.data").string(),
           (dir / "mtp-w4g32-q4.data").string()};
+}
+
+double mtpMinTokensPerRound() {
+  const char *value = std::getenv("BUDDY_QWEN4_MIN_TOKENS_PER_ROUND");
+  if (!value)
+    return 1.8;
+  char *end = nullptr;
+  const double threshold = std::strtod(value, &end);
+  if (end == value || *end || !std::isfinite(threshold) || threshold < 0)
+    throw std::invalid_argument(
+        "BUDDY_QWEN4_MIN_TOKENS_PER_ROUND must be a finite nonnegative number");
+  return threshold;
 }
 #endif
 } // namespace
@@ -152,6 +165,8 @@ void Qwen4MoeRunner::run(const RunConfig &cfgIn) {
   std::optional<SpeculativeSession> speculative;
 #ifdef BUDDY_QWEN4_MOE_MTP
   auto mtpPaths = mtpManifestPaths(manifest);
+  const char *draftLog = nullptr;
+  MtpDrafter *mtpDrafter = nullptr;
 #endif
   if (cfg.draftTokens != 0) {
     if (cfg.draftTokens != session->maxDrafts())
@@ -163,11 +178,15 @@ void Qwen4MoeRunner::run(const RunConfig &cfgIn) {
       drafter = std::make_unique<ReplayDrafter>(session->vocabSize());
     } else {
       session->loadDraftWeights(mtpWeightPaths(std::move(mtpPaths)));
-      drafter = std::make_unique<MtpDrafter>(*session);
+      draftLog = std::getenv("BUDDY_QWEN4_DRAFT_LOG");
+      auto mtp = std::make_unique<MtpDrafter>(*session, draftLog && *draftLog);
+      mtpDrafter = mtp.get();
+      drafter = std::move(mtp);
     }
     // Estimated K3 cost is 173 ms per round (158.0 + 15.3 for two
     // drafts) and 96.9 ms per plain decode step.
-    generationSession = &speculative.emplace(*session, *drafter, 1.8);
+    generationSession =
+        &speculative.emplace(*session, *drafter, mtpMinTokensPerRound());
 #else
     drafter = std::make_unique<ReplayDrafter>(session->vocabSize());
     // On K3 a verification round costs about 183 ms and a plain decode step
@@ -213,6 +232,13 @@ void Qwen4MoeRunner::run(const RunConfig &cfgIn) {
   GenerationResult result =
       runGeneration(cfg.prompt, *generationSession, vocabPath, cfg.maxNewTokens,
                     stopTokenIds, sampler, codec, suppress, cfg.streamJsonl);
+#ifdef BUDDY_QWEN4_MOE_MTP
+  if (std::getenv("BUDDY_QWEN4_TIMING"))
+    std::fprintf(stderr, "[Qwen4] generation prefill_ms=%.3f decode_ms=%.3f\n",
+                 result.prefillSecs * 1000.0, result.decodeSecs * 1000.0);
+  if (mtpDrafter && draftLog && *draftLog)
+    mtpDrafter->writeDraftLog(draftLog, speculative->stats().accepted);
+#endif
   if (!suppress)
     printStats(result, /*verbose=*/true);
 #ifdef BUDDY_QWEN4_MOE_VERIFY_ROWS
