@@ -104,6 +104,10 @@ struct RunConfig {
   int perplexityContext = 512;
   /// At most this many chunks (0: all).
   int perplexityChunks = 0;
+
+  /// Draft tokens per round (0 disables speculation). Runners that do not
+  /// support speculative decoding ignore this field.
+  int draftTokens = 0;
 };
 
 /// Abstract base class for model inference runners.

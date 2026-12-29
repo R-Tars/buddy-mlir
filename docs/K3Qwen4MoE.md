@@ -60,6 +60,35 @@ The weights and the arena of a 512-token prefill call (7.7 GB, faulted in
 when the model loads: `arena_prefault_mb` of the spec) take ~30 GB of the
 board's 32 GB.
 
+### Test the speculative decoder with a replay file
+
+For a three-row verification graph, use `k3_w4g32_verify3.json` with the
+build options above. Set `--target models/qwen4_moe/qwen4_moe_model.so`
+to build the model library, and then build its runner:
+
+```bash
+cmake --build build --target models/qwen4_moe/qwen4_moe_runner.so
+make riscv-cli
+```
+
+Use a `buddy-cli` with `--draft-tokens` and an existing, unpacked payload.
+The two library overrides select the verification model and its runner.
+The weights, vocabulary and dependencies come from the manifest.
+
+```bash
+BUDDY_RAX_PAYLOAD_DIR=/path/to/rax_payload \
+BUDDY_QWEN4_DRAFT_IDS=/path/to/replay.ids \
+buddy-cli --model qwen4_moe.rax --model-so /path/to/qwen4_moe_model.so \
+  --runner-so /path/to/qwen4_moe_runner.so --draft-tokens 2 --prompt "..."
+```
+
+Drafts currently come from a file and are for testing. The file contains
+whitespace-separated output token IDs. Its first ID is the token sampled
+from prefill. Record these IDs for the same prompt and sampling options
+using `--draft-tokens 0 --stream-jsonl`. The default is `--draft-tokens 0`.
+Set `BUDDY_QWEN4_TIMING=1` to keep speculation statistics on stderr during
+JSON Lines runs.
+
 ## How it works
 
 | Step | Where |

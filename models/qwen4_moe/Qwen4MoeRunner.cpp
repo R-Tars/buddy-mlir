@@ -35,9 +35,14 @@
 
 using buddy::Text;
 
+#include <algorithm>
+#include <charconv>
+#include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <fstream>
 #include <iostream>
+#include <optional>
 #include <stdexcept>
 #include <string>
 
@@ -52,6 +57,49 @@ std::string reasoningEffort() {
   const char *env = std::getenv("BUDDY_QWEN4_REASONING");
   return env && *env ? std::string(env) : std::string("off");
 }
+
+#ifdef BUDDY_QWEN4_MOE_VERIFY_ROWS
+/// Replays recorded output token IDs for testing the verification runtime.
+class ReplayDrafter final : public Drafter {
+public:
+  explicit ReplayDrafter(int vocabSize) {
+    const char *path = std::getenv("BUDDY_QWEN4_DRAFT_IDS");
+    if (!path || !*path)
+      throw std::runtime_error("Qwen4 has no draft model yet. Set "
+                               "BUDDY_QWEN4_DRAFT_IDS to a replay file.");
+    std::ifstream file(path);
+    if (!file)
+      throw std::runtime_error(std::string("Cannot read draft IDs: ") + path);
+    for (std::string field; file >> field;) {
+      const char *end = field.data() + field.size();
+      int id;
+      const auto parsed = std::from_chars(field.data(), end, id);
+      if (parsed.ec != std::errc{} || parsed.ptr != end || id < 0 ||
+          id >= vocabSize)
+        throw std::runtime_error(std::string("Invalid draft ID in ") + path);
+      ids_.push_back(id);
+    }
+    if (!file.eof() || ids_.empty())
+      throw std::runtime_error(std::string("Cannot load draft IDs: ") + path);
+  }
+
+  void reset() override { position_ = 0; }
+  void prefill(Text<size_t, 2> &) override { reset(); }
+  void accept(int rows) override { position_ += rows; }
+
+  std::vector<int> draft(int, int n) override {
+    if (position_ >= ids_.size() || ids_.size() - position_ <= 1)
+      return {};
+    const size_t first = position_ + 1;
+    const size_t count = std::min(static_cast<size_t>(n), ids_.size() - first);
+    return {ids_.begin() + first, ids_.begin() + first + count};
+  }
+
+private:
+  std::vector<int> ids_;
+  size_t position_ = 0;
+};
+#endif
 } // namespace
 
 void Qwen4MoeRunner::run(const RunConfig &cfgIn) {
@@ -72,21 +120,51 @@ void Qwen4MoeRunner::run(const RunConfig &cfgIn) {
 
   if (cfg.raxPath.empty())
     throw std::runtime_error("Qwen4-MoE needs a .rax model (--model).");
+#ifndef BUDDY_QWEN4_MOE_VERIFY_ROWS
+  if (cfg.draftTokens != 0)
+    throw std::runtime_error(
+        "Qwen4-MoE --draft-tokens needs a runner built with verify_rows.");
+#endif
   printLog("Manifest: " + cfg.raxPath, suppress);
   ModelManifest manifest;
-  std::unique_ptr<ModelSession> session =
-      ModelSession::createFromRax(cfg.raxPath, manifest);
+  std::unique_ptr<ModelSession> session;
+  if (cfg.modelSoPath.empty()) {
+    session = ModelSession::createFromRax(cfg.raxPath, manifest);
+  } else {
+    manifest = ModelManifest::loadFromRax(cfg.raxPath);
+    std::filesystem::path modelPath(cfg.modelSoPath);
+    if (modelPath.is_relative())
+      modelPath =
+          std::filesystem::absolute(cfg.raxPath).parent_path() / modelPath;
+    session =
+        ModelSession::create({modelPath.string(), manifest.dependentSoPaths});
+  }
   const std::string vocabPath =
       manifest.vocabPath.empty()
           ? (std::filesystem::path(manifest.soPath).parent_path() / "vocab.txt")
                 .string()
           : manifest.vocabPath;
-  printLog("  .so     = " + manifest.soPath, suppress);
+  printLog("  .so     = " + session->loadedSoPath(), suppress);
   for (const auto &wp : manifest.weightPaths)
     printLog("  weights = " + wp, suppress);
   printLog("  vocab   = " + vocabPath, suppress);
 
-  session->loadWeights(manifest.weightPaths);
+  LLMSession *generationSession = session.get();
+#ifdef BUDDY_QWEN4_MOE_VERIFY_ROWS
+  std::optional<ReplayDrafter> drafter;
+  std::optional<SpeculativeSession> speculative;
+  if (cfg.draftTokens != 0) {
+    if (cfg.draftTokens != session->maxDrafts())
+      throw std::runtime_error("Qwen4-MoE --draft-tokens must be 0 or " +
+                               std::to_string(session->maxDrafts()) + ".");
+    drafter.emplace(session->vocabSize());
+    // On K3 a verification round costs about 183 ms and a plain decode step
+    // costs 95.9 ms. Disable speculation below 1.9 tokens per round.
+    generationSession = &speculative.emplace(*session, *drafter, 1.9);
+  }
+#endif
+
+  generationSession->loadWeights(manifest.weightPaths);
   printLog("Weights loaded.", suppress);
 
   if (!cfg.perplexityIdsPath.empty()) {
@@ -99,7 +177,8 @@ void Qwen4MoeRunner::run(const RunConfig &cfgIn) {
     opts.context = cfg.perplexityContext;
     opts.maxChunks = cfg.perplexityChunks;
     opts.quiet = suppress;
-    runPerplexity(*session, readTokenIds(cfg.perplexityIdsPath), opts);
+    runPerplexity(*generationSession, readTokenIds(cfg.perplexityIdsPath),
+                  opts);
     return;
   }
 
@@ -119,10 +198,25 @@ void Qwen4MoeRunner::run(const RunConfig &cfgIn) {
   buddy::Sampler sampler(cfg.samplerConfig);
 
   GenerationResult result =
-      runGeneration(cfg.prompt, *session, vocabPath, cfg.maxNewTokens,
+      runGeneration(cfg.prompt, *generationSession, vocabPath, cfg.maxNewTokens,
                     stopTokenIds, sampler, codec, suppress, cfg.streamJsonl);
   if (!suppress)
     printStats(result, /*verbose=*/true);
+#ifdef BUDDY_QWEN4_MOE_VERIFY_ROWS
+  if (speculative && (!suppress || std::getenv("BUDDY_QWEN4_TIMING"))) {
+    const auto &stats = speculative->stats();
+    const double tokensPerRound =
+        stats.rounds ? 1.0 + static_cast<double>(stats.accepted) / stats.rounds
+                     : 0;
+    const double decodeRate =
+        result.decodeSecs > 0 ? result.generatedTokens / result.decodeSecs : 0;
+    std::fprintf(stderr,
+                 "[Qwen4] speculation rounds=%ld drafts=%ld accepted=%ld "
+                 "tokens_per_round=%.3f plain=%ld decode_tok_s=%.3f\n",
+                 stats.rounds, stats.drafts, stats.accepted, tokensPerRound,
+                 stats.plain, decodeRate);
+  }
+#endif
 }
 
 } // namespace runtime

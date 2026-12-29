@@ -66,7 +66,7 @@ _HEADER = """
 #define BUDDY_RUNTIME_MODELS_MODELSESSION_H
 
 #include "buddy/runtime/core/ModelManifest.h"
-#include "buddy/runtime/llm/LLMSession.h"
+#include "buddy/runtime/llm/{session_header}.h"
 
 #include "buddy/Core/Container.h"
 #include "buddy/LLM/TextContainer.h"
@@ -82,7 +82,7 @@ _HEADER = """
 #define BUDDY_QWEN4_MOE_NUM_STATES {num_states}
 #define BUDDY_QWEN4_MOE_PARAMS_SIZE_F32_PARAMS {f32_elements}LL
 #define BUDDY_QWEN4_MOE_PARAMS_SIZE_I8_PARAMS {i8_elements}LL
-
+{verify_define}
 namespace buddy {{
 namespace runtime {{
 
@@ -90,7 +90,7 @@ namespace runtime {{
 /// loadWeights() -> prefill() -> decode() in a loop. The linear-attention
 /// states cannot drop tokens, so the context ends at
 /// BUDDY_QWEN4_MOE_MAX_TOKEN_LEN tokens (handleKVCacheOverflow throws).
-class ModelSession : public LLMSession {{
+class ModelSession : public {session_base} {{
 public:
   struct Config {{
     /// Path to the model shared library (dlopen).
@@ -402,13 +402,14 @@ def _arg_expr(role, phase):
 
 _VERIFY_API = """
   /// The number of draft tokens after the confirmed token in a verify call.
-  int maxDrafts() const;
+  int maxDrafts() const override;
+  int contextLength() const override { return BUDDY_QWEN4_MOE_MAX_TOKEN_LEN; }
   /// Verify a full batch at position(), retaining the results until the next forward.
-  void verify(const std::vector<int> &tokens);
-  const float *verifyLogits(int row) const;
+  void verify(const std::vector<int> &tokens) override;
+  const float *verifyLogits(int row) const override;
   const float *verifyHidden(int row) const;
   /// Update the recurrent states and advance by the accepted prefix.
-  void commit(int rows);
+  void commit(int rows) override;
   const float *stateData(int i) const;
 """
 
@@ -572,6 +573,7 @@ def gen(config: dict, abi: dict, ngram: dict) -> tuple[str, str]:
     chunk = int(config["prefill_chunk"])
     states = abi["states"]
     verify = "forward_verify" in abi
+    verify_rows = int(config["verify_rows"]) if verify else None
     if any(len(s["shape"]) != 4 for s in states):
         raise ValueError("qwen4: every state must be rank 4")
     header = _PROLOGUE.format(name="ModelSession.h") + _HEADER.format(
@@ -581,6 +583,13 @@ def gen(config: dict, abi: dict, ngram: dict) -> tuple[str, str]:
         num_states=len(states),
         f32_elements=weights["f32_params"]["num_elements"],
         i8_elements=weights["i8_params"]["num_elements"],
+        session_header="SpeculativeSession" if verify else "LLMSession",
+        session_base="SpecTarget" if verify else "LLMSession",
+        verify_define=(
+            f"#define BUDDY_QWEN4_MOE_VERIFY_ROWS {verify_rows}\n"
+            if verify
+            else ""
+        ),
     )
     if verify:
         state_shapes = ", ".join(
@@ -626,9 +635,7 @@ def gen(config: dict, abi: dict, ngram: dict) -> tuple[str, str]:
         + "};",
     ]
     if verify:
-        consts.append(
-            f"constexpr int kVerifyRows = {int(config['verify_rows'])};"
-        )
+        consts.append(f"constexpr int kVerifyRows = {verify_rows};")
     top = _IMPL_TOP.replace(
         "namespace {\n", "namespace {\n\n" + "\n".join(consts) + "\n", 1
     )

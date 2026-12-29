@@ -281,6 +281,7 @@ int main(int argc, char **argv) {
   std::string imagePath;
   int maxTokens = 4096;
   int batchSize = 0;
+  int draftTokens = 0;
 
   // Sampling args
   float temperature = 0.0f;
@@ -349,6 +350,10 @@ int main(int argc, char **argv) {
   app.add_option("--batch-size", batchSize,
                  "Batch size override for fixed-batch packages")
       ->group("Inference");
+  app.add_option("--draft-tokens", draftTokens,
+                 "Draft tokens per verification round (0 disables speculation)")
+      ->group("Inference")
+      ->capture_default_str();
 
   app.add_option("--temperature", temperature,
                  "Sampling temperature (0.0 = greedy, default)")
@@ -422,6 +427,11 @@ int main(int argc, char **argv) {
     app.parse(argc, argv);
   } catch (const CLI::ParseError &e) {
     return app.exit(e);
+  }
+  if (draftTokens < 0) {
+    std::cerr
+        << "\033[31;1m[Error]\033[0m --draft-tokens must be non-negative.\n";
+    return 2;
   }
 
   // ── Apply NUMA / affinity settings BEFORE any memory allocation ──────────
@@ -538,6 +548,7 @@ int main(int argc, char **argv) {
   cfg.perplexityIdsPath = perplexityIdsPath;
   cfg.perplexityContext = perplexityContext;
   cfg.perplexityChunks = perplexityChunks;
+  cfg.draftTokens = draftTokens;
 
   try {
     std::unique_ptr<buddy::runtime::RaxDependenciesHandle> raxDependencies;
