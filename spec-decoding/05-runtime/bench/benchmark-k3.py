@@ -111,38 +111,119 @@ def locate_output(index, output, drafts, prompt_tokens):
     return location
 
 
+def case_result(directory, drafts):
+    label = directory.name
+    ids, stopped = read_tokens(directory / "stdout.jsonl")
+    stderr = (directory / "stderr.txt").read_text()
+    with (directory / "memory.tsv").open() as stream:
+        memory = min(
+            int(row["available_kib"])
+            for row in csv.DictReader(stream, delimiter="\t")
+        )
+    if memory < 1024 * 1024:
+        raise RuntimeError(f"{label} fell below 1 GiB of available memory")
+    if drafts is None:
+        timing = TIMING.search(stderr)
+        if not timing:
+            raise RuntimeError(f"missing ordinary decode timing for {label}")
+        elapsed = sum(map(float, timing.groups()))
+        rounds, accepted, tokens_per_round, plain = (
+            0,
+            0,
+            "0.000",
+            len(ids) - 1,
+        )
+        rate = f"{plain * 1000 / elapsed if elapsed else 0:.3f}"
+    else:
+        timing = STATS.search(stderr)
+        if not timing:
+            raise RuntimeError(f"missing speculative timing for {label}")
+        rounds, accepted, tokens_per_round, plain, rate = (
+            int(timing[1]),
+            int(timing[3]),
+            timing[4],
+            int(timing[5]),
+            timing[6],
+        )
+        if rounds + accepted + plain != len(ids) - 1:
+            raise RuntimeError(
+                f"decode counts disagree with the stream for {label}"
+            )
+    row = {
+        "output_tokens": len(ids),
+        "rounds": rounds,
+        "accepted_drafts": accepted,
+        "tokens_per_round": tokens_per_round,
+        "plain_steps": plain,
+        "decode_tok_s": rate,
+        "min_available_kib": memory,
+    }
+    return ids, stopped, row
+
+
+def require_match(label, actual, expected, drafts, prompt_tokens):
+    ids, stopped = actual
+    if (ids, stopped) != expected:
+        different = (
+            next(
+                (i, plain, speculative)
+                for i, (plain, speculative) in enumerate(
+                    itertools.zip_longest(expected[0], ids)
+                )
+                if plain != speculative
+            )
+            if ids != expected[0]
+            else (len(ids) - 1, expected[1], stopped)
+        )
+        index, plain, speculative = different
+        location = (
+            locate_output(index, ids, drafts, prompt_tokens)
+            if drafts is not None
+            else ("prefill" if index == 0 else "ordinary decode")
+        )
+        raise RuntimeError(
+            f"{label}: output index {index}, {location}, expected {plain}, got {speculative}"
+        )
+
+
 class Benchmark:
     def __init__(self, args):
         self.args = args
-        self.ssh = [
-            "ssh",
-            "-o",
-            "BatchMode=yes",
-            "-o",
-            "ConnectTimeout=12",
-            "-o",
-            "UpdateHostKeys=no",
-            "-o",
-            "ControlPath=none",
-            args.host,
-        ]
+        self.local = getattr(args, "local", False)
+        self.command_prefix = (
+            ["bash", "-c"]
+            if self.local
+            else [
+                "ssh",
+                "-o",
+                "BatchMode=yes",
+                "-o",
+                "ConnectTimeout=12",
+                "-o",
+                "UpdateHostKeys=no",
+                "-o",
+                "ControlPath=none",
+                args.host,
+            ]
+        )
         self.last_report = time.monotonic()
         self.args.work.mkdir(parents=True, exist_ok=True)
 
     def remote(self, command, data=None):
         result = subprocess.run(
-            [*self.ssh, command], input=data, capture_output=True
+            [*self.command_prefix, command], input=data, capture_output=True
         )
         if result.returncode:
+            transport = "Local" if self.local else "SSH"
             raise RuntimeError(
-                f"SSH command exited {result.returncode}\n"
+                f"{transport} command exited {result.returncode}\n"
                 f"{result.stdout.decode(errors='replace')}"
                 f"{result.stderr.decode(errors='replace')}"
             )
         return result.stdout
 
     def refresh_inbox(self):
-        if self.args.inbox is None:
+        if self.local or self.args.inbox is None:
             return
         subprocess.run(
             ["git", "pull", "--rebase", "--autostash"],
@@ -153,7 +234,7 @@ class Benchmark:
             raise RuntimeError("STOP is present in the task inbox")
 
     def report(self, note):
-        if self.args.inbox is not None:
+        if not self.local and self.args.inbox is not None:
             subprocess.run(
                 ["./report.sh", "013", "running", note],
                 cwd=self.args.inbox,
@@ -292,53 +373,7 @@ class Benchmark:
             )
             attempt += 1
             label = f"{base_label}-retry-{attempt}"
-        ids, stopped = read_tokens(directory / "stdout.jsonl")
-        stderr = (directory / "stderr.txt").read_text()
-        with (directory / "memory.tsv").open() as stream:
-            memory = min(
-                int(row["available_kib"])
-                for row in csv.DictReader(stream, delimiter="\t")
-            )
-        if memory < 1024 * 1024:
-            raise RuntimeError(f"{label} fell below 1 GiB of available memory")
-        if drafts is None:
-            timing = TIMING.search(stderr)
-            if not timing:
-                raise RuntimeError(
-                    f"missing ordinary decode timing for {label}"
-                )
-            elapsed = sum(map(float, timing.groups()))
-            rounds, accepted, tokens_per_round, plain = (
-                0,
-                0,
-                "0.000",
-                len(ids) - 1,
-            )
-            rate = f"{plain * 1000 / elapsed if elapsed else 0:.3f}"
-        else:
-            timing = STATS.search(stderr)
-            if not timing:
-                raise RuntimeError(f"missing speculative timing for {label}")
-            rounds, accepted, tokens_per_round, plain, rate = (
-                int(timing[1]),
-                int(timing[3]),
-                timing[4],
-                int(timing[5]),
-                timing[6],
-            )
-            if rounds + accepted + plain != len(ids) - 1:
-                raise RuntimeError(
-                    f"decode counts disagree with the stream for {label}"
-                )
-        row = {
-            "output_tokens": len(ids),
-            "rounds": rounds,
-            "accepted_drafts": accepted,
-            "tokens_per_round": tokens_per_round,
-            "plain_steps": plain,
-            "decode_tok_s": rate,
-            "min_available_kib": memory,
-        }
+        ids, stopped, row = case_result(directory, drafts)
         print(f"{label} complete: {row}", flush=True)
         if time.monotonic() - self.last_report > 30 * 60:
             self.report(f"K3 已完成 {label}，继续其余对照")
@@ -348,23 +383,7 @@ class Benchmark:
         self, label, prompt, expected, drafts, prompt_tokens, **options
     ):
         ids, stopped, row = self.case(label, prompt, drafts=drafts, **options)
-        if (ids, stopped) != expected:
-            different = (
-                next(
-                    (i, plain, speculative)
-                    for i, (plain, speculative) in enumerate(
-                        itertools.zip_longest(expected[0], ids)
-                    )
-                    if plain != speculative
-                )
-                if ids != expected[0]
-                else (len(ids) - 1, expected[1], stopped)
-            )
-            index, plain, speculative = different
-            location = locate_output(index, ids, drafts, prompt_tokens)
-            raise RuntimeError(
-                f"{label}: output index {index}, {location}, expected {plain}, got {speculative}"
-            )
+        require_match(label, (ids, stopped), expected, drafts, prompt_tokens)
         return row
 
     def long_prompt(self, prompt):
@@ -516,5 +535,10 @@ if __name__ == "__main__":
     parser.add_argument("--count", type=Path, required=True)
     parser.add_argument("--vocab", type=Path, required=True)
     parser.add_argument("--host", default="k3")
+    parser.add_argument(
+        "--local",
+        action="store_true",
+        help="Run commands on this host without SSH or task inbox access",
+    )
     parser.add_argument("--inbox", type=Path)
     Benchmark(parser.parse_args()).run()

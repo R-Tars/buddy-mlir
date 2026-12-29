@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run one Qwen4 replay case on K3 and sample available memory."""
 
+import argparse
 import json
 import os
 import re
@@ -12,17 +13,27 @@ from pathlib import Path
 QWEN = Path.home() / "qwen4"
 BIN = QWEN / "bin-013"
 MIN_AVAILABLE = 1024 * 1024
+PREFLIGHT_DEFERRED = 75
 START = r"""
 set -eu
 cd "$HOME/qwen4"
-if pgrep -ax 'buddy-cli|verify_check'; then
-  printf '%s\n' 'A model process is already running' >&2
-  exit 4
+busy() {
+  printf '%s\n' "$1" >&2
+  if test -n "${BUDDY_K3_DEFERRED_FILE:-}"; then
+    printf '%s\n' "$1" > "$BUDDY_K3_DEFERRED_FILE"
+    exit 75
+  fi
+  exit "$2"
+}
+if pgrep -ax 'buddy-cli|verify_check' >&2; then
+  busy 'A model process is already running' 4
 else
   test "$?" -eq 1
 fi
 ./verify-payload.sh >&2
-free -m | awk '/^Mem:/ {ok=($2-$7 <= 1536)} END {exit !ok}'
+memory=$(free -m)
+printf '%s\n' "$memory" | awk '/^Mem:/ {ok=($2-$7 <= 1536)} END {exit !ok}' ||
+  busy 'Available memory is more than 1536 MiB below total memory' 1
 df -PB1 . | awk 'NR==2 {ok=($4 >= 20000000000)} END {exit !ok}'
 findmnt -no OPTIONS -T . | awk -F, '{for (i=1; i<=NF; ++i) if ($i=="rw") rw=1} END {exit !rw}'
 export TMPDIR="$PWD/tmp" BUDDY_RAX_PAYLOAD_DIR="$PWD/rax_payload"
@@ -33,6 +44,10 @@ exec ./bin-013/buddy-cli --model qwen4_moe.rax \
   --model-so "$PWD/bin-012/qwen4_moe_model.so" \
   --runner-so "$PWD/bin-013/qwen4_moe_runner.so" "$@"
 """
+
+
+class PreflightBusy(RuntimeError):
+    pass
 
 
 def available_kib():
@@ -68,15 +83,18 @@ def check_health(log):
         if int(uid) != os.getuid() and (
             int(rss) >= MIN_AVAILABLE or float(cpu) >= 200
         ):
-            raise RuntimeError(
+            raise PreflightBusy(
                 f"another user's process has a large load: {line.strip()}"
             )
 
 
-def run_case(directory, request):
+def run_case(directory, request, defer_busy=False):
     environment = dict(
         os.environ, BUDDY_QWEN4_TIMING="1", BUDDY_QWEN4_REASONING="off"
     )
+    deferred = directory / "deferred.txt"
+    if defer_busy:
+        environment["BUDDY_K3_DEFERRED_FILE"] = str(deferred)
     draft_ids = request["draft_ids"]
     if draft_ids is not None:
         path = directory / "draft.ids"
@@ -98,7 +116,14 @@ def run_case(directory, request):
         *request["sampling"],
     ]
     with (directory / "health.txt").open("x") as health:
-        check_health(health)
+        try:
+            check_health(health)
+        except PreflightBusy as error:
+            if not defer_busy:
+                raise
+            deferred.write_text(f"{error}\n")
+            print(error, file=sys.stderr)
+            return PREFLIGHT_DEFERRED
     with (
         (directory / "stdout.jsonl").open("x") as stdout,
         (directory / "stderr.txt").open("x") as stderr,
@@ -127,14 +152,20 @@ def run_case(directory, request):
 
 
 def main():
-    label = sys.argv[1]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("label")
+    parser.add_argument("--runs-root", type=Path)
+    args = parser.parse_args()
+    label = args.label
     if not re.fullmatch(r"[a-z][a-z0-9-]*", label):
         raise ValueError("invalid run label")
-    directory = BIN / "runs" / label
+    directory = (args.runs_root or BIN / "runs").resolve() / label
     status = 1
     try:
         request = json.loads((directory / "request.json").read_text())
-        status = run_case(directory, request)
+        status = run_case(
+            directory, request, defer_busy=args.runs_root is not None
+        )
     finally:
         pending = directory / "exit.pending"
         with pending.open("x") as file:

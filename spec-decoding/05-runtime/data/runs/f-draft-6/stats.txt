@@ -1,0 +1,3 @@
+[Qwen4] speculation rounds=32 drafts=64 accepted=64 tokens_per_round=3.000 plain=2 decode_tok_s=16.456
+[Qwen4] verify 5497.2 ms; commit 246.7 ms
+[Qwen4] n-gram lookups 39.4 ms (prefill) 6.0 ms (decode); calls 27819.4 ms (prefill) 204.8 ms (decode)
