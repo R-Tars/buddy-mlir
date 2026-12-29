@@ -1048,7 +1048,7 @@ class _Rewriter:
                 dim <= 0
                 or kv_heads <= 0
                 or dim % ATTN_DIMS
-                or (m != 1 and m % ATTN_ROWS)
+                or (not 1 <= m <= 4 and (m < 1 or m % ATTN_ROWS))
                 or hd_all % dim
                 or heads % kv_heads
                 or self._shape(vc) != cshape
@@ -1059,7 +1059,7 @@ class _Rewriter:
                 raise RuntimeError(
                     "k3_w4: cache_attention: needs q [T, Hq * D], k / v "
                     "[T, Hkv * D], caches [1, Hkv, L, D], pos [T], Hq a "
-                    f"multiple of Hkv, D a multiple of {ATTN_DIMS}, T 1 or "
+                    f"multiple of Hkv, D a multiple of {ATTN_DIMS}, T 1–4 or "
                     f"a multiple of {ATTN_ROWS}; got q {[m, hd_all]}, k "
                     f"{self._shape(k)}, v {self._shape(v)}, caches {cshape} "
                     f"/ {self._shape(vc)}, pos {self._shape(pos)}"
@@ -4619,7 +4619,9 @@ def _attn_decode_vir_fn(ty, spec, block=16):
     vir.shuffle requires it)."""
     m, h, kvh, d = spec["m"], spec["heads"], spec["kv_heads"], spec["dim"]
     hd, B = d // 2, block
-    G = _decode_heads_per_item(spec)
+    # The one-row head grouping keeps the same RVV reduction width. Fewer
+    # work items via wider head groups can change the score's rounding.
+    G = _decode_heads_per_item({**spec, "m": 1})
     fn, a, outs = _attn_fn(ty, spec, q_norm=False, rope_rows=2)
     qk_norm = spec.get("qk_norm_eps") is not None
     vb = _vec(B, ty.f32)
@@ -5902,11 +5904,11 @@ def _eps_name(eps: float) -> str:
     return repr(float(eps)).replace(".", "p").replace("-", "m").replace("+", "")
 
 
-def gdr_spec(m, hk, hv, dk, dv, threads, eps) -> dict:
+def gdr_spec(m, hk, hv, dk, dv, threads, eps, keep_state=False) -> dict:
     """The gated delta rule of a linear-attention layer and the gated
     RMSNorm of its output (buddy::gated_delta_rule, frontend
     linear_attention.py) over m tokens."""
-    return {
+    spec = {
         "name": f"k3_gdr_m{m}_hk{hk}_hv{hv}_dk{dk}_dv{dv}_e{_eps_name(eps)}",
         "kind": "gdr",
         "m": m,
@@ -5917,9 +5919,35 @@ def gdr_spec(m, hk, hv, dk, dv, threads, eps) -> dict:
         "eps": eps,
         "threads": threads,
     }
+    if keep_state:
+        spec["name"] += "_keep"
+        spec["keep_state"] = True
+    return spec
+
+
+def gdr_commit_spec(m, hk, hv, dk, dv, threads) -> dict:
+    """Update the recurrent state for the accepted prefix of m rows."""
+    return {
+        "name": f"k3_gdrc_m{m}_hk{hk}_hv{hv}_dk{dk}_dv{dv}",
+        "kind": "gdrc",
+        "m": m,
+        "hk": hk,
+        "hv": hv,
+        "dk": dk,
+        "dv": dv,
+        "threads": threads,
+    }
 
 
 def _gdr_fn(ty, spec):
+    _gdr_recurrence(ty, spec, commit=False)
+
+
+def _gdr_commit_fn(ty, spec):
+    _gdr_recurrence(ty, spec, commit=True)
+
+
+def _gdr_recurrence(ty, spec, commit):
     """The gated delta rule (frontend linear_attention.py) with the state
     S [1, hv, dk, dv] updated in place:
 
@@ -5940,26 +5968,54 @@ def _gdr_fn(ty, spec):
     kn are kept per head in scratch rows (the current token's and the
     next's), read as scalars. The output
     o of each head is then RMS-normalized, scaled by the norm weight and by
-    sigmoid(z) (the gated RMSNorm of the layer)."""
+    sigmoid(z) (the gated RMSNorm of the layer).
+
+    Verification keeps the decay and updates in per-head scratch and only
+    returns o. Commit skips the output work and runs the accepted prefix."""
     m, hk, hv, dk, dv = (spec[x] for x in ("m", "hk", "hv", "dk", "dv"))
+    keep_state = spec.get("keep_state", False)
     rep = hv // hk
     assert hv % hk == 0 and dk % G == 0 and dv % G == 0, spec
     out = _memref([m, hv * dv], ty.f32)
     sres = _memref([1, hv, dk, dv], ty.f32)
-    fn = _Fn(
-        spec["name"],
-        [ty.mat, ty.mat, ty.mat, ty.mat, ty.mat, ty.cache, ty.mat, ty.row],
-        [out, sres],
-    )
-    q, k, v, g, beta, st, z, nw = fn.args
+    if commit:
+        count = _memref([ir.ShapedType.get_dynamic_size()], ty.i64)
+        fn = _Fn(spec["name"], [ty.mat] * 4 + [ty.cache, count], [])
+        k, v, g, beta, st, nv = fn.args
+    else:
+        fn = _Fn(
+            spec["name"],
+            [ty.mat, ty.mat, ty.mat, ty.mat, ty.mat, ty.cache, ty.mat, ty.row],
+            [out] if keep_state else [out, sres],
+        )
+        q, k, v, g, beta, st, z, nw = fn.args
     vk, vv = _vec(dk, ty.f32), _vec(dv, ty.f32)
     f0 = fn.const(ty.f32, 0.0)
-    with ir.InsertionPoint(fn.entry):
-        o = _alloc(out)
-        qs = _alloc(_memref([hv, 2, dk], ty.f32))
+    entry = fn.entry
+    if commit:
+        with ir.InsertionPoint(entry):
+            n0 = fn.const(ty.i64, 0)
+            n = memref.LoadOp(nv, [fn.idx(0)]).result
+            n = arith.MaxSIOp(n, n0).result
+            n = arith.MinSIOp(n, fn.const(ty.i64, m)).result
+            positive = arith.CmpIOp(arith.CmpIPredicate.sgt, n, n0).result
+            rows = arith.IndexCastOp(ty.index, n).result
+            entry = scf.IfOp(positive).then_block
+    with ir.InsertionPoint(entry):
+        if not commit:
+            o = _alloc(out)
+            qs = _alloc(_memref([hv, 2, dk], ty.f32))
         ks = _alloc(_memref([hv, 2, dk], ty.f32))
         body, (h,) = _parallel(fn, [fn.idx(hv)])
-        with ir.InsertionPoint(body):
+        head = body
+        if keep_state:
+            with ir.InsertionPoint(body):
+                head = memref.AllocaScopeOp([]).bodyRegion.blocks.append()
+        with ir.InsertionPoint(head):
+            if keep_state:
+                scratch = memref.AllocaOp(
+                    _memref([dk, dv], ty.f32), [], [], alignment=128
+                ).result
             kh = _divui(h, fn.idx(rep))
             kcol = _muli(kh, fn.idx(dk))
             vcol = _muli(h, fn.idx(dv))
@@ -5974,7 +6030,8 @@ def _gdr_fn(ty, spec):
 
             def prepare(t, slot):
                 """qn / kn of token t into scratch slot `slot`; its decay."""
-                vector.StoreOp(l2(q, t, dk**-0.5), qs, [h, slot, fn.idx(0)])
+                if not commit:
+                    vector.StoreOp(l2(q, t, dk**-0.5), qs, [h, slot, fn.idx(0)])
                 vector.StoreOp(l2(k, t, 1.0), ks, [h, slot, fn.idx(0)])
                 return _bcast(
                     vv, math.ExpOp(memref.LoadOp(g, [t, h]).result).result
@@ -5983,6 +6040,14 @@ def _gdr_fn(ty, spec):
             def kq(slot, i, src):
                 return _bcast(vv, memref.LoadOp(src, [h, slot, i]).result)
 
+            def state_at(i):
+                return [fn.idx(0), h, i, fn.idx(0)]
+
+            def work_at(i):
+                return [i, fn.idx(0)] if keep_state else state_at(i)
+
+            work = scratch if keep_state else st
+
             def pass1(slot, ev):
                 """S[i] = e S[i], u += kn[i] S[i]."""
                 p1 = scf.ForOp(
@@ -5990,9 +6055,8 @@ def _gdr_fn(ty, spec):
                 )
                 with ir.InsertionPoint(p1.body):
                     i = p1.induction_variable
-                    at = [fn.idx(0), h, i, fn.idx(0)]
-                    row = _mulf(_read(vv, st, at, f0), ev)
-                    _write(row, st, at)
+                    row = _mulf(_read(vv, st, state_at(i), f0), ev)
+                    _write(row, work, work_at(i))
                     scf.YieldOp(
                         [_fma(kq(slot, i, ks), row, p1.inner_iter_args[0])]
                     )
@@ -6025,7 +6089,8 @@ def _gdr_fn(ty, spec):
             # same arithmetic in the same order), the last token's pass 2
             # alone
             u0 = pass1(fn.idx(0), prepare(fn.idx(0), fn.idx(0)))
-            tl = scf.ForOp(fn.idx(0), fn.idx(m - 1), fn.idx(1), [u0])
+            last = _subi(rows, fn.idx(1)) if commit else fn.idx(m - 1)
+            tl = scf.ForOp(fn.idx(0), last, fn.idx(1), [u0])
             with ir.InsertionPoint(tl.body):
                 t = tl.induction_variable
                 cur = arith.RemUIOp(t, fn.idx(2)).result
@@ -6033,38 +6098,68 @@ def _gdr_fn(ty, spec):
                 delta = delta_of(t, tl.inner_iter_args[0])
                 ev = prepare(_addi(t, fn.idx(1)), nxt)
                 p2 = scf.ForOp(
-                    fn.idx(0), fn.idx(dk), fn.idx(1), [fn.const(vv, 0.0)] * 2
+                    fn.idx(0),
+                    fn.idx(dk),
+                    fn.idx(1),
+                    [fn.const(vv, 0.0)] * (1 if commit else 2),
                 )
                 with ir.InsertionPoint(p2.body):
                     i = p2.induction_variable
-                    at = [fn.idx(0), h, i, fn.idx(0)]
-                    row = _fma(kq(cur, i, ks), delta, _read(vv, st, at, f0))
-                    ov = _fma(kq(cur, i, qs), row, p2.inner_iter_args[0])
+                    at = work_at(i)
+                    row = _fma(kq(cur, i, ks), delta, _read(vv, work, at, f0))
+                    output = []
+                    if not commit:
+                        output.append(
+                            _fma(kq(cur, i, qs), row, p2.inner_iter_args[0])
+                        )
                     row = _mulf(row, ev)
-                    _write(row, st, at)
-                    un = _fma(kq(nxt, i, ks), row, p2.inner_iter_args[1])
-                    scf.YieldOp([ov, un])
-                finish(t, p2.results[0])
-                scf.YieldOp([p2.results[1]])
-            last = fn.idx(m - 1)
-            lslot = fn.idx((m - 1) % 2)
+                    _write(row, work, at)
+                    un = _fma(kq(nxt, i, ks), row, p2.inner_iter_args[-1])
+                    scf.YieldOp([*output, un])
+                if not commit:
+                    finish(t, p2.results[0])
+                scf.YieldOp([p2.results[-1]])
+            lslot = (
+                arith.RemUIOp(last, fn.idx(2)).result
+                if commit
+                else fn.idx((m - 1) % 2)
+            )
             delta = delta_of(last, tl.results[0])
             p2 = scf.ForOp(
-                fn.idx(0), fn.idx(dk), fn.idx(1), [fn.const(vv, 0.0)]
+                fn.idx(0),
+                fn.idx(dk),
+                fn.idx(1),
+                [] if commit else [fn.const(vv, 0.0)],
             )
             with ir.InsertionPoint(p2.body):
                 i = p2.induction_variable
-                at = [fn.idx(0), h, i, fn.idx(0)]
-                row = _fma(kq(lslot, i, ks), delta, _read(vv, st, at, f0))
-                _write(row, st, at)
-                scf.YieldOp(
-                    [_fma(kq(lslot, i, qs), row, p2.inner_iter_args[0])]
-                )
-            finish(last, p2.results[0])
+                at = work_at(i)
+                row = _fma(kq(lslot, i, ks), delta, _read(vv, work, at, f0))
+                if not keep_state:
+                    _write(row, work, at)
+                output = []
+                if not commit:
+                    output.append(
+                        _fma(kq(lslot, i, qs), row, p2.inner_iter_args[0])
+                    )
+                scf.YieldOp(output)
+            if not commit:
+                finish(last, p2.results[0])
+            if keep_state:
+                memref.AllocaScopeReturnOp([])
+        with ir.InsertionPoint(body):
             scf.ReduceOp([], 0)
         memref.DeallocOp(ks)
-        memref.DeallocOp(qs)
-        func.ReturnOp([o, memref.CastOp(sres, st).result])
+        if commit:
+            scf.YieldOp([])
+        else:
+            memref.DeallocOp(qs)
+            func.ReturnOp(
+                [o] if keep_state else [o, memref.CastOp(sres, st).result]
+            )
+    if commit:
+        with ir.InsertionPoint(fn.entry):
+            func.ReturnOp([])
 
 
 def _sigmoid(fn, ty, x, lanes):
@@ -6632,11 +6727,11 @@ def _qknr_fn(ty, spec):
         func.ReturnOp([q, gate, k])
 
 
-def conv_spec(m, c, taps, dilation, span, threads) -> dict:
+def conv_spec(m, c, taps, dilation, span, threads, keep_state=False) -> dict:
     """buddy::causal_conv1d (frontend hyper_connection.py): m rows of c
     channels, `taps` taps `dilation` rows apart, a state of `span` rows."""
     assert span == (taps - 1) * dilation, (taps, dilation, span)
-    return {
+    spec = {
         "name": f"k3_conv_m{m}_c{c}_k{taps}_d{dilation}",
         "kind": "conv",
         "m": m,
@@ -6646,6 +6741,10 @@ def conv_spec(m, c, taps, dilation, span, threads) -> dict:
         "span": span,
         "threads": threads,
     }
+    if keep_state:
+        spec["name"] += "_keep"
+        spec["keep_state"] = True
+    return spec
 
 
 CONV_VECS = 8  # vectors of HC_VW columns per convolution work item
@@ -6661,15 +6760,22 @@ def _conv_fn(ty, spec):
     The (row, chunk of CONV_VECS vectors of columns) pairs are spread over
     the threads, each reading its rows' inputs where they are (x, or S for
     the rows before x: rows, not columns, are contiguous); then the column
-    chunks write the new S (after every read of the old one)."""
+    chunks write the new S (after every read of the old one). Verification
+    omits n_valid and the state update and returns only out."""
     m, c, taps, d, span = (
         spec[x] for x in ("m", "c", "taps", "dilation", "span")
     )
     assert c % HC_VW == 0, spec
+    keep_state = spec.get("keep_state", False)
     out = _memref([m, c], ty.f32)
     sres = _memref([1, 1, span, c], ty.f32)
-    fn = _Fn(spec["name"], [ty.mat, ty.cache, ty.mat, ty.pos], [out, sres])
-    x, st, w, nv = fn.args
+    args = [ty.mat, ty.cache, ty.mat]
+    fn = _Fn(
+        spec["name"],
+        args if keep_state else [*args, ty.pos],
+        [out] if keep_state else [out, sres],
+    )
+    x, st, w = fn.args[:3]
     vf = _vec(HC_VW, ty.f32)
     f0 = fn.const(ty.f32, 0.0)
     z = fn.idx(0)
@@ -6690,10 +6796,11 @@ def _conv_fn(ty, spec):
     with ir.InsertionPoint(fn.entry):
         o = _alloc(out)
         # n_valid clamped to [0, m]: the state never reads past the rows
-        nraw = memref.LoadOp(nv, [fn.idx(0)]).result
-        nraw = arith.MaxSIOp(nraw, fn.const(ty.i64, 0)).result
-        nraw = arith.MinSIOp(nraw, fn.const(ty.i64, m)).result
-        nvalid = arith.IndexCastOp(ty.index, nraw).result
+        if not keep_state:
+            nraw = memref.LoadOp(fn.args[3], [fn.idx(0)]).result
+            nraw = arith.MaxSIOp(nraw, fn.const(ty.i64, 0)).result
+            nraw = arith.MinSIOp(nraw, fn.const(ty.i64, m)).result
+            nvalid = arith.IndexCastOp(ty.index, nraw).result
         body, (it,) = _parallel(fn, [fn.idx(m * chunks)])
         with ir.InsertionPoint(body):
             t = _divui(it, fn.idx(chunks))
@@ -6710,6 +6817,9 @@ def _conv_fn(ty, spec):
                     _mulf(acc, _sigmoid(fn, ty, acc, HC_VW)), o, [t, col]
                 )
             scf.ReduceOp([], 0)
+        if keep_state:
+            func.ReturnOp([o])
+            return
         # the new state: rows n_valid .. n_valid + span - 1 of [S; x], read
         # (all of them) before any is written: S rows move down
         body, (ch,) = _parallel(fn, [fn.idx(chunks)])
@@ -6799,6 +6909,8 @@ def build_kernels(specs, part: str = "main", emulate_ime=False) -> ir.Module:
                 _moe_fn(ty, s)
             elif s["kind"] == "gdr":
                 _gdr_fn(ty, s)
+            elif s["kind"] == "gdrc":
+                _gdr_commit_fn(ty, s)
             elif s["kind"] == "narrow":
                 _narrow_fn(ty, s)
             elif s["kind"] == "conv":
@@ -6814,7 +6926,7 @@ def build_kernels(specs, part: str = "main", emulate_ime=False) -> ir.Module:
             elif s["kind"] == "qknr":
                 _qknr_fn(ty, s)
             elif s["kind"] == "attn":
-                if s["m"] == 1:
+                if s["m"] <= 4 and not ime:
                     _attn_decode_vir_fn(ty, s)
                 elif ime:
                     _attn_prefill_ime_fn(ty, s)

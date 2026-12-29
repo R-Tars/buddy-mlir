@@ -1,0 +1,35 @@
+gdr_keep W=2 identical
+gdr_keep W=3 identical
+gdr_keep W=4 identical
+gdrc n=3 identical
+gdrc n=2 identical
+gdrc n=1 identical
+gdrc n=0 identical
+attn W=2 start=0 identical
+attn W=2 start=5 identical
+attn W=2 start=13 identical
+attn W=2 start=15 identical
+attn W=2 start=16 identical
+attn W=2 start=100 identical
+attn W=2 start=2046 identical
+attn W=3 start=0 identical
+attn W=3 start=5 identical
+attn W=3 start=13 identical
+attn W=3 start=15 identical
+attn W=3 start=16 identical
+attn W=3 start=100 identical
+attn W=3 start=2045 identical
+attn W=4 start=0 identical
+attn W=4 start=5 identical
+attn W=4 start=13 identical
+attn W=4 start=15 identical
+attn W=4 start=16 identical
+attn W=4 start=100 identical
+attn W=4 start=2044 identical
+conv_keep d=1 W=2 identical
+conv_keep d=1 W=3 identical
+conv_keep d=1 W=4 identical
+conv_keep d=3 W=2 identical
+conv_keep d=3 W=3 identical
+conv_keep d=3 W=4 identical
+peak_rss_kib=1034000
